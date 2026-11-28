@@ -182,6 +182,10 @@
 
 
     <!-- Changelog -->
+    <string name="changelog_title">Wat is er nieuw</string>
+    <string name="changelog_button">Volledige changelog</string>
+    <string name="changelog_dismiss">Begrepen</string>
+    <string name="changelog_close">Sluiten</string>
     <string name="changelog_markdown">
         ## [0.0.3]
         ### Opgelost

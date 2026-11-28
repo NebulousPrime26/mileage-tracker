@@ -6,7 +6,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 import com.nebulousprime26.mileage_tracker.R
@@ -19,6 +21,9 @@ import com.nebulousprime26.mileage_tracker.db.export.shareCsv
 import com.nebulousprime26.mileage_tracker.db.local.Trip
 import com.nebulousprime26.mileage_tracker.db.local.TripDao
 import com.nebulousprime26.mileage_tracker.db.DatabaseProvider
+import com.nebulousprime26.mileage_tracker.settings.data.SettingsRepository
+import com.nebulousprime26.mileage_tracker.ui.features.changelog.ChangelogProvider
+import com.nebulousprime26.mileage_tracker.ui.features.changelog.ChangelogRelease
 
 class LandingViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -54,11 +59,33 @@ class LandingViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * UI state for the changelog popup and the full-changelog dialog.
+     * [newReleases] is what the auto-popup shows; [allReleases] is what
+     * the "Full changelog" screen shows.
+     */
+    data class ChangelogUiState(
+        val allReleases: List<ChangelogRelease> = emptyList(),
+        val newReleases: List<ChangelogRelease> = emptyList(),
+        val showPopup: Boolean = false,
+        val showFullChangelog: Boolean = false,
+    )
+
+    private val settingsRepository = SettingsRepository(app)
+    private val changelogProvider = ChangelogProvider(app)
+
+    private val _changelog = MutableStateFlow(ChangelogUiState())
+    val changelog: StateFlow<ChangelogUiState> = _changelog.asStateFlow()
+
+    /**
      * Holds the encrypted backup in memory between the preview dialog
      * and the confirmation. Cleared on confirm, cancel, or failure.
      */
     private var pendingExport: EncryptedBackup? = null
     private val dao: TripDao = DatabaseProvider.getInstance(app).tripDao()
+
+    init {
+        loadChangelog()
+    }
 
     /**
      * Resolves a throwable into a user-facing message in the active
@@ -76,6 +103,56 @@ class LandingViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _backupState = MutableStateFlow<BackupState>(BackupState.Idle)
     val backupState: StateFlow<BackupState> = _backupState
+
+    /**
+     * Parses the localized CHANGELOG.md-style string and computes which
+     * releases the user hasn't seen yet.
+     *
+     * - First install (no stored version): only the latest release is new.
+     * - After an update: every release newer than the stored one is new.
+     * - No new version: [ChangelogUiState.showPopup] stays false.
+     */
+    private fun loadChangelog() {
+        viewModelScope.launch {
+            val all = changelogProvider.loadAll()
+            if (all.isEmpty()) return@launch
+
+            val lastSeen = settingsRepository.lastSeenChangelogVersion.first()
+
+            val newReleases: List<ChangelogRelease> = when {
+                lastSeen.isBlank() -> all.take(1)
+                else -> {
+                    val idx = all.indexOfFirst { it.version == lastSeen }
+                    if (idx <= 0) all.take(1) else all.take(idx)
+                }
+            }
+
+            val latest = all.first().version
+            val upToDate = latest == lastSeen
+
+            _changelog.value = ChangelogUiState(
+                allReleases = all,
+                newReleases = newReleases,
+                showPopup = !upToDate && newReleases.isNotEmpty(),
+            )
+        }
+    }
+
+    /** Dismiss the popup and persist the latest version so it won't reappear. */
+    fun dismissChangelog() {
+        viewModelScope.launch {
+            _changelog.value.allReleases.firstOrNull()?.let {
+                settingsRepository.setLastSeenChangelogVersion(it.version)
+            }
+            _changelog.update { it.copy(showPopup = false) }
+        }
+    }
+
+    /** Open the full-changelog screen (from the landing buttons). */
+    fun openFullChangelog() = _changelog.update { it.copy(showFullChangelog = true) }
+
+    /** Close the full-changelog screen. */
+    fun closeFullChangelog() = _changelog.update { it.copy(showFullChangelog = false) }
 
     /**
      * Prepares the backup: reads all trips, generates a key, and
