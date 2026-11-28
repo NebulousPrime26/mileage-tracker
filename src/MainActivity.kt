@@ -16,13 +16,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.nebulousprime26.mileage_tracker.db.local.Trip
 import com.nebulousprime26.mileage_tracker.ui.theme.AppTheme
-import com.nebulousprime26.mileage_tracker.settings.model.AppLanguage
-import com.nebulousprime26.mileage_tracker.ui.TripViewModel
-import com.nebulousprime26.mileage_tracker.ui.screens.SettingsScreen
-import com.nebulousprime26.mileage_tracker.ui.screens.LandingScreen
-import com.nebulousprime26.mileage_tracker.ui.screens.StatsScreen
-import com.nebulousprime26.mileage_tracker.ui.screens.TripEntryScreen
-import com.nebulousprime26.mileage_tracker.ui.screens.TripsScreen
+import com.nebulousprime26.mileage_tracker.ui.features.settings.SettingsViewModel
+import com.nebulousprime26.mileage_tracker.ui.features.settings.SettingsRoute
+import com.nebulousprime26.mileage_tracker.ui.features.landing.LandingRoute
+import com.nebulousprime26.mileage_tracker.ui.features.stats.StatsRoute
+import com.nebulousprime26.mileage_tracker.ui.features.tripentry.TripEntryRoute
+import com.nebulousprime26.mileage_tracker.ui.features.trips.TripsRoute
 
 private enum class Screen { Landing, Trips, Entry, Stats, Settings }
 
@@ -30,21 +29,19 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val vm: TripViewModel = viewModel()
-            val theme by vm.theme.collectAsStateWithLifecycle()
-            val appLanguage by vm.appLanguage.collectAsStateWithLifecycle()
+            // Only settings that wrap the entire UI belong here.
+            // Trip data and per-screen settings are owned by the feature
+            // route that consumes them (TripsRoute, TripEntryRoute, …).
+            val settingsVm: SettingsViewModel = viewModel()
+            val theme by settingsVm.theme.collectAsStateWithLifecycle()
+            val appLanguage by settingsVm.appLanguage.collectAsStateWithLifecycle()
 
             // Read the version once from the installed APK's manifest.
             val versionName = remember { readVersionName() }
 
             // React to language changes: when the preference shifts, ask
             // AppCompat to apply the new locale. This causes a
-            // configuration change, which recreates the activity, so the
-            // rest of this composable never sees a half-updated state.
-            //
-            // This only works because MainActivity extends
-            // AppCompatActivity — AppCompatDelegate.setApplicationLocales
-            // is a no-op on a plain ComponentActivity.
+            // configuration change, which recreates the activity.
             LaunchedEffect(appLanguage) {
                 val target = appLanguage.tag
                 val current = AppCompatDelegate.getApplicationLocales()
@@ -59,19 +56,9 @@ class MainActivity : AppCompatActivity() {
             }
 
             AppTheme(theme = theme) {
+                // Pure navigation state — not ViewModel state.
                 var screen by remember { mutableStateOf(Screen.Landing) }
                 var editingTrip by remember { mutableStateOf<Trip?>(null) }
-
-                val trips by vm.trips.collectAsStateWithLifecycle()
-                val maxEndMileage by vm.maxEndMileage.collectAsStateWithLifecycle()
-                val lastEndPostalCode by vm.lastEndPostalCode.collectAsStateWithLifecycle()
-                val lastStartPostalCode by vm.lastStartPostalCode.collectAsStateWithLifecycle()
-                val lastLicensePlate by vm.lastLicensePlate.collectAsStateWithLifecycle()
-                val postalFirst by vm.postalFirst.collectAsStateWithLifecycle()
-                val draftLeft by vm.draftLeft.collectAsStateWithLifecycle()
-                val roundTripAssumption by vm.roundTripAssumption.collectAsStateWithLifecycle()
-                val autoFillEndTime by vm.autoFillEndTime.collectAsStateWithLifecycle()
-                val allowSpacesInPostal by vm.allowSpacesInPostal.collectAsStateWithLifecycle()
 
                 BackHandler(enabled = screen != Screen.Landing) {
                     when (screen) {
@@ -93,15 +80,13 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 when (screen) {
-                    Screen.Landing -> LandingScreen(
+                    Screen.Landing -> LandingRoute(
                         versionName = versionName,
-                        viewModel = vm,
                         onContinue = { screen = Screen.Trips },
                         onSettings = { screen = Screen.Settings },
                     )
 
-                    Screen.Trips -> TripsScreen(
-                        viewModel = vm,
+                    Screen.Trips -> TripsRoute(
                         onAddTrip = {
                             editingTrip = null
                             screen = Screen.Entry
@@ -114,40 +99,13 @@ class MainActivity : AppCompatActivity() {
                         onBack = { screen = Screen.Landing },
                     )
 
-                    Screen.Stats -> StatsScreen(
-                        viewModel = vm,
-                        onBack = { screen = Screen.Trips },
-                    )
+                    Screen.Stats -> StatsRoute(onBack = { screen = Screen.Trips })
 
-                    Screen.Settings -> SettingsScreen(
-                        viewModel = vm,
-                        onBack = { screen = Screen.Landing },
-                    )
+                    Screen.Settings -> SettingsRoute(onBack = { screen = Screen.Landing })
 
-                    Screen.Entry -> TripEntryScreen(
+                    Screen.Entry -> TripEntryRoute(
                         existingTrip = editingTrip,
-                        existingTrips = trips,
-                        defaultStartMileage = maxEndMileage,
-                        defaultStartPostalCode = lastEndPostalCode,
-                        // Only pre-fill the end postal as a return leg when
-                        // the user hasn't opted out of the round trip
-                        // assumption in Settings.
-                        defaultEndPostalCode = if (roundTripAssumption) {
-                            lastStartPostalCode
-                        } else {
-                            null
-                        },
-                        defaultLicensePlate = lastLicensePlate,
-                        postalFirst = postalFirst,
-                        draftLeft = draftLeft,
-                        autoFillEndTime = autoFillEndTime,
-                        allowSpacesInPostal = allowSpacesInPostal,
-                        onSave = { trip ->
-                            if (editingTrip == null) {
-                                vm.addTrip(trip)
-                            } else {
-                                vm.updateTrip(trip)
-                            }
+                        onDone = {
                             editingTrip = null
                             screen = Screen.Trips
                         },
