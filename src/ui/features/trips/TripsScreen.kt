@@ -85,7 +85,7 @@ import kotlin.math.roundToInt
 
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.db.local.Trip
-import com.nebulousprime26.mileage_tracker.ui.TripViewModel
+import com.nebulousprime26.mileage_tracker.ui.features.trips.TripsViewModel
 
 private const val SWEEP_DURATION_MS = 220
 private const val FILTER_SHEET_ANIM_MS = 350
@@ -169,14 +169,14 @@ private fun formatDateRange(start: Long, end: Long): String {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripsScreen(
-    viewModel: TripViewModel,
+    viewModel: TripsViewModel,
     onAddTrip: () -> Unit,
     onEditTrip: (Trip) -> Unit,
     onStats: () -> Unit,
     onBack: () -> Unit,
+    fabOnRight: Boolean,
 ) {
     val trips by viewModel.trips.collectAsStateWithLifecycle()
-    val fabOnRight by viewModel.fabOnRight.collectAsStateWithLifecycle()
 
     var filterSpec by remember { mutableStateOf(TripFilterSpec()) }
     var showFilterSheet by remember { mutableStateOf(false) }
