@@ -16,8 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.nebulousprime26.mileage_tracker.db.local.Trip
 import com.nebulousprime26.mileage_tracker.ui.theme.AppTheme
-import com.nebulousprime26.mileage_tracker.settings.model.AppLanguage
-import com.nebulousprime26.mileage_tracker.ui.TripViewModel
+import com.nebulousprime26.mileage_tracker.ui.features.settings.SettingsViewModel
 import com.nebulousprime26.mileage_tracker.ui.features.settings.SettingsRoute
 import com.nebulousprime26.mileage_tracker.ui.features.landing.LandingRoute
 import com.nebulousprime26.mileage_tracker.ui.features.stats.StatsRoute
@@ -30,7 +29,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val settingsVm: TripViewModel = viewModel()
+            // Only settings that wrap the entire UI belong here.
+            // Trip data and per-screen settings are owned by the feature
+            // route that consumes them (TripsRoute, TripEntryRoute, …).
+            val settingsVm: SettingsViewModel = viewModel()
             val theme by settingsVm.theme.collectAsStateWithLifecycle()
             val appLanguage by settingsVm.appLanguage.collectAsStateWithLifecycle()
 
@@ -54,19 +56,9 @@ class MainActivity : AppCompatActivity() {
             }
 
             AppTheme(theme = theme) {
+                // Pure navigation state — not ViewModel state.
                 var screen by remember { mutableStateOf(Screen.Landing) }
                 var editingTrip by remember { mutableStateOf<Trip?>(null) }
-
-                val trips by settingsVm.trips.collectAsStateWithLifecycle()
-                val maxEndMileage by settingsVm.maxEndMileage.collectAsStateWithLifecycle()
-                val lastEndPostalCode by settingsVm.lastEndPostalCode.collectAsStateWithLifecycle()
-                val lastStartPostalCode by settingsVm.lastStartPostalCode.collectAsStateWithLifecycle()
-                val lastLicensePlate by settingsVm.lastLicensePlate.collectAsStateWithLifecycle()
-                val postalFirst by settingsVm.postalFirst.collectAsStateWithLifecycle()
-                val draftLeft by settingsVm.draftLeft.collectAsStateWithLifecycle()
-                val roundTripAssumption by settingsVm.roundTripAssumption.collectAsStateWithLifecycle()
-                val autoFillEndTime by settingsVm.autoFillEndTime.collectAsStateWithLifecycle()
-                val allowSpacesInPostal by settingsVm.allowSpacesInPostal.collectAsStateWithLifecycle()
 
                 BackHandler(enabled = screen != Screen.Landing) {
                     when (screen) {
@@ -107,9 +99,9 @@ class MainActivity : AppCompatActivity() {
                         onBack = { screen = Screen.Landing },
                     )
 
-                    Screen.Stats -> StatsRoute( onBack = { screen = Screen.Trips } )
+                    Screen.Stats -> StatsRoute(onBack = { screen = Screen.Trips })
 
-                    Screen.Settings -> SettingsRoute( onBack = { screen = Screen.Landing } )
+                    Screen.Settings -> SettingsRoute(onBack = { screen = Screen.Landing })
 
                     Screen.Entry -> TripEntryRoute(
                         existingTrip = editingTrip,
