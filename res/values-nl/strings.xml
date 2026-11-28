@@ -186,21 +186,4 @@
     <string name="changelog_button">Volledige changelog</string>
     <string name="changelog_dismiss">Begrepen</string>
     <string name="changelog_close">Sluiten</string>
-    <string name="changelog_markdown">
-        ## [0.0.3]
-        ### Opgelost
-        - Het automatisch invullen hersteld na het opslaan van een rit als concept. (#27)
-
-        ## [0.0.2]
-        ### Opgelost
-        - Conceptritten niet zichtbaar in het rittenmenu. (#25)
-
-        ## [0.0.1]
-        ### Toegevoegd
-        - Ritconcepten, privé- en zakelijke rittypen, en ritdetails inclusief datums, postcodes, kilometerstanden, kenteken en notities.
-        - Automatisch standaardwaarden invullen op basis van de laatst voltooide rit, met de optie om een retourrit vooraf in te vullen.
-        - Jaarlijkse statistieken en statistieken per datumbereik voor kilometers en reistijd, uitgesplitst naar privé- en zakelijk gebruik.
-        - Instellingen voor thema, lay-out en automatisch invullen.
-        - Versleutelde lokale opslag van ritten met SQLCipher en sleutelbeheer via Android Keystore.
-    </string>
 </resources>
