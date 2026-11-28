@@ -21,7 +21,7 @@ import com.nebulousprime26.mileage_tracker.ui.TripViewModel
 import com.nebulousprime26.mileage_tracker.ui.features.settings.SettingsRoute
 import com.nebulousprime26.mileage_tracker.ui.features.landing.LandingRoute
 import com.nebulousprime26.mileage_tracker.ui.features.stats.StatsRoute
-import com.nebulousprime26.mileage_tracker.ui.features.tripentry.TripEntryScreen
+import com.nebulousprime26.mileage_tracker.ui.features.tripentry.TripEntryRoute
 import com.nebulousprime26.mileage_tracker.ui.features.trips.TripsRoute
 
 private enum class Screen { Landing, Trips, Entry, Stats, Settings }
@@ -111,30 +111,9 @@ class MainActivity : AppCompatActivity() {
 
                     Screen.Settings -> SettingsRoute( onBack = { screen = Screen.Landing } )
 
-                    Screen.Entry -> TripEntryScreen(
+                    Screen.Entry -> TripEntryRoute(
                         existingTrip = editingTrip,
-                        existingTrips = trips,
-                        defaultStartMileage = maxEndMileage,
-                        defaultStartPostalCode = lastEndPostalCode,
-                        // Only pre-fill the end postal as a return leg when
-                        // the user hasn't opted out of the round trip
-                        // assumption in Settings.
-                        defaultEndPostalCode = if (roundTripAssumption) {
-                            lastStartPostalCode
-                        } else {
-                            null
-                        },
-                        defaultLicensePlate = lastLicensePlate,
-                        postalFirst = postalFirst,
-                        draftLeft = draftLeft,
-                        autoFillEndTime = autoFillEndTime,
-                        allowSpacesInPostal = allowSpacesInPostal,
-                        onSave = { trip ->
-                            if (editingTrip == null) {
-                                settingsVm.addTrip(trip)
-                            } else {
-                                settingsVm.updateTrip(trip)
-                            }
+                        onDone = {
                             editingTrip = null
                             screen = Screen.Trips
                         },

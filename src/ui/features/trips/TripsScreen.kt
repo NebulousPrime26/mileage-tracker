@@ -85,7 +85,6 @@ import kotlin.math.roundToInt
 
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.db.local.Trip
-import com.nebulousprime26.mileage_tracker.ui.features.trips.TripsViewModel
 
 private const val SWEEP_DURATION_MS = 220
 private const val FILTER_SHEET_ANIM_MS = 350
