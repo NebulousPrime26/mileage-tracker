@@ -21,6 +21,7 @@ import com.nebulousprime26.mileage_tracker.db.export.shareCsv
 import com.nebulousprime26.mileage_tracker.db.local.Trip
 import com.nebulousprime26.mileage_tracker.db.local.TripDao
 import com.nebulousprime26.mileage_tracker.db.DatabaseProvider
+
 import com.nebulousprime26.mileage_tracker.settings.data.SettingsRepository
 import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogProvider
 import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogRelease
@@ -71,7 +72,6 @@ class LandingViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     private val settingsRepository = SettingsRepository(app)
-    private val changelogProvider = ChangelogProvider(app)
 
     private val _changelog = MutableStateFlow(ChangelogUiState())
     val changelog: StateFlow<ChangelogUiState> = _changelog.asStateFlow()
@@ -105,16 +105,20 @@ class LandingViewModel(app: Application) : AndroidViewModel(app) {
     val backupState: StateFlow<BackupState> = _backupState
 
     /**
-     * Parses the localized CHANGELOG.md-style string and computes which
+     * Parses the localized CHANGELOG.md-style markdown and computes which
      * releases the user hasn't seen yet.
-     *
-     * - First install (no stored version): only the latest release is new.
-     * - After an update: every release newer than the stored one is new.
-     * - No new version: [ChangelogUiState.showPopup] stays false.
      */
     private fun loadChangelog() {
         viewModelScope.launch {
-            val all = changelogProvider.loadAll()
+            // AppLanguage.tag is already a BCP-47 tag (or null for SYSTEM),
+            // so the provider can use it directly.
+            val language = settingsRepository.appLanguage.first()
+            val provider = ChangelogProvider(
+                baseContext = getApplication(),
+                languageTag = language.tag,
+            )
+
+            val all = provider.loadAll()
             if (all.isEmpty()) return@launch
 
             val lastSeen = settingsRepository.lastSeenChangelogVersion.first()
