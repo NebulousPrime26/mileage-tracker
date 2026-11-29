@@ -28,20 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/** Width the section title is pushed in by the icon + spacer. Bullets align here. */
 private val SectionIndent = 22.dp
 
-/**
- * Renders a list of releases in the CHANGELOG.md visual style.
- * Reused by both the popup and the full-changelog dialog.
- */
 @Composable
 fun ChangelogContent(
     releases: List<ChangelogRelease>,
@@ -67,8 +61,6 @@ fun ChangelogContent(
 @Composable
 private fun ChangelogReleaseBlock(release: ChangelogRelease) {
     Column(modifier = Modifier.fillMaxWidth()) {
-
-        // ── Version pill + date ─────────────────────────────────────
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -94,8 +86,6 @@ private fun ChangelogReleaseBlock(release: ChangelogRelease) {
                 )
             }
         }
-
-        // ── Sections ────────────────────────────────────────────────
         release.sections.forEach { section ->
             ChangelogSectionBlock(section)
         }
@@ -104,16 +94,7 @@ private fun ChangelogReleaseBlock(release: ChangelogRelease) {
 
 @Composable
 private fun ChangelogSectionBlock(section: ChangelogSection) {
-    // Known kinds → localized title from string resources.
-    // Unknown kinds → raw markdown header shown verbatim.
-    val title = when (section.kind) {
-        SectionKind.Other -> section.rawTitle.ifBlank { "Changes" }
-        else -> stringResource(section.kind.titleRes())
-    }
-
     Column(modifier = Modifier.padding(top = 14.dp)) {
-
-        // Section header: icon + title.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = section.kind.icon(),
@@ -123,18 +104,13 @@ private fun ChangelogSectionBlock(section: ChangelogSection) {
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = title,
+                text = section.displayTitle,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
             )
         }
-
-        // Bullets indented under the title text, so the hierarchy reads
-        // title → items instead of two parallel columns.
-        Column(
-            modifier = Modifier.padding(start = SectionIndent),
-        ) {
+        Column(modifier = Modifier.padding(start = SectionIndent)) {
             section.items.forEach { item ->
                 ChangelogBullet(item)
             }
@@ -145,26 +121,18 @@ private fun ChangelogSectionBlock(section: ChangelogSection) {
 @Composable
 private fun ChangelogBullet(text: String) {
     val primary = MaterialTheme.colorScheme.primary
-
-    // Highlight issue refs like (#27) inline.
     val annotated = buildAnnotatedString {
         val regex = Regex("""\(#\d+\)""")
         var last = 0
         regex.findAll(text).forEach { match ->
             append(text.substring(last, match.range.first))
-            pushStyle(
-                SpanStyle(
-                    color = primary,
-                    fontFamily = FontFamily.Monospace,
-                )
-            )
+            pushStyle(SpanStyle(color = primary, fontFamily = FontFamily.Monospace))
             append(match.value)
             pop()
             last = match.range.last + 1
         }
         append(text.substring(last))
     }
-
     Row(
         modifier = Modifier
             .fillMaxWidth()

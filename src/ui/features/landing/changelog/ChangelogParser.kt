@@ -1,25 +1,5 @@
 package com.nebulousprime26.mileage_tracker.ui.features.landing.changelog
 
-/**
- * Minimal CHANGELOG.md parser. Supports:
- *   ## [1.2.0] - 2025-01-15   (release header with date)
- *   ## [1.2.0]                (release header without date)
- *   ## 1.2.0 - 2025-01-15
- *   ## 1.2.0
- *   ### added                 (section header — canonical token, case-insensitive)
- *   ### Fixed                 (tolerated; lowercased before matching)
- *   - Bullet item
- *   * Bullet item
- *
- * Blank lines are ignored. Any other line is ignored.
- * Order is preserved (newest first, matching the markdown).
- *
- * Section headers are expected to be language-neutral tokens (`added`,
- * `fixed`, `changed`, …). Known tokens become [SectionKind] enum values
- * and the UI renders the localized title from string resources. Unknown
- * tokens land in [SectionKind.Other] and the raw header text is shown
- * verbatim — no per-language mapping is required here.
- */
 object ChangelogParser {
 
     private val RELEASE_WITH_DATE = Regex("""^##\s+\[?([^\]\s]+)\]?\s*-\s*(.+)$""")
@@ -27,7 +7,11 @@ object ChangelogParser {
     private val SECTION          = Regex("""^###\s+(.+)$""")
     private val BULLET           = Regex("""^[-*]\s+(.+)$""")
 
-    fun parse(markdown: String): List<ChangelogRelease> {
+    fun parse(
+        markdown: String,
+        localizedLabels: Map<String, SectionKind> = emptyMap(),
+        displayTitles: Map<SectionKind, String> = emptyMap(),
+    ): List<ChangelogRelease> {
         val releases = mutableListOf<ChangelogRelease>()
 
         var currentVersion: String? = null
@@ -35,18 +19,22 @@ object ChangelogParser {
         val currentSections = mutableListOf<ChangelogSection>()
 
         var sectionKind: SectionKind? = null
-        var sectionTitle: String? = null
+        var sectionRawTitle: String? = null
+        var sectionDisplayTitle: String? = null
         var sectionItems = mutableListOf<String>()
 
         fun flushSection() {
             val kind = sectionKind ?: return
+            val raw = sectionRawTitle ?: ""
             currentSections += ChangelogSection(
                 kind = kind,
-                rawTitle = sectionTitle ?: "",
+                rawTitle = raw,
+                displayTitle = sectionDisplayTitle ?: raw,
                 items = sectionItems.toList(),
             )
             sectionKind = null
-            sectionTitle = null
+            sectionRawTitle = null
+            sectionDisplayTitle = null
             sectionItems = mutableListOf()
         }
 
@@ -84,9 +72,14 @@ object ChangelogParser {
 
                 SECTION.matches(line) -> {
                     flushSection()
-                    val token = SECTION.find(line)!!.groupValues[1].trim()
-                    sectionKind = SectionKind.fromToken(token)
-                    sectionTitle = token
+                    val header = SECTION.find(line)!!.groupValues[1].trim()
+                    val kind = SectionKind.fromToken(header, localizedLabels)
+                    sectionKind = kind
+                    sectionRawTitle = header
+                    sectionDisplayTitle = when (kind) {
+                        SectionKind.Other -> header
+                        else -> displayTitles[kind] ?: header
+                    }
                 }
 
                 BULLET.matches(line) -> {
