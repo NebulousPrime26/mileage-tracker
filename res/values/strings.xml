@@ -185,4 +185,12 @@
     <string name="changelog_button">Full changelog</string>
     <string name="changelog_dismiss">Got it</string>
     <string name="changelog_close">Close</string>
+
+    <!-- Changelog Section -->
+    <string name="changelog_section_added">Added</string>
+    <string name="changelog_section_fixed">Fixed</string>
+    <string name="changelog_section_changed">Changed</string>
+    <string name="changelog_section_removed">Removed</string>
+    <string name="changelog_section_deprecated">Deprecated</string>
+    <string name="changelog_section_security">Security</string>
 </resources>

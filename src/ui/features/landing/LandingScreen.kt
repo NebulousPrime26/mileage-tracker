@@ -38,7 +38,7 @@ import com.nebulousprime26.mileage_tracker.ui.dialogs.ImportConfirmDialog
 import com.nebulousprime26.mileage_tracker.ui.dialogs.ImportDoneDialog
 import com.nebulousprime26.mileage_tracker.ui.dialogs.ImportKeyDialog
 
-import com.nebulousprime26.mileage_tracker.ui.features.changelog.ChangelogContent
+import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogContent
 
 @Composable
 fun LandingScreen(

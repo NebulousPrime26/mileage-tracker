@@ -22,8 +22,8 @@ import com.nebulousprime26.mileage_tracker.db.local.Trip
 import com.nebulousprime26.mileage_tracker.db.local.TripDao
 import com.nebulousprime26.mileage_tracker.db.DatabaseProvider
 import com.nebulousprime26.mileage_tracker.settings.data.SettingsRepository
-import com.nebulousprime26.mileage_tracker.ui.features.changelog.ChangelogProvider
-import com.nebulousprime26.mileage_tracker.ui.features.changelog.ChangelogRelease
+import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogProvider
+import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogRelease
 
 class LandingViewModel(app: Application) : AndroidViewModel(app) {
 

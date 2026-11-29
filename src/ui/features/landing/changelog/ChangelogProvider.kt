@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.ui.features.changelog
+package com.nebulousprime26.mileage_tracker.ui.features.landing.changelog
 
 import android.content.Context
 import com.nebulousprime26.mileage_tracker.R

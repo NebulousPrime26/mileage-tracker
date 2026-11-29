@@ -1,17 +1,24 @@
-package com.nebulousprime26.mileage_tracker.ui.features.changelog
+package com.nebulousprime26.mileage_tracker.ui.features.landing.changelog
 
 /**
  * Minimal CHANGELOG.md parser. Supports:
- *   ## [1.2.0] - 2025-01-15   (release header, date optional)
- *   ## [1.2.0]
+ *   ## [1.2.0] - 2025-01-15   (release header with date)
+ *   ## [1.2.0]                (release header without date)
  *   ## 1.2.0 - 2025-01-15
  *   ## 1.2.0
- *   ### Added                  (section header)
+ *   ### added                 (section header — canonical token, case-insensitive)
+ *   ### Fixed                 (tolerated; lowercased before matching)
  *   - Bullet item
  *   * Bullet item
  *
  * Blank lines are ignored. Any other line is ignored.
  * Order is preserved (newest first, matching the markdown).
+ *
+ * Section headers are expected to be language-neutral tokens (`added`,
+ * `fixed`, `changed`, …). Known tokens become [SectionKind] enum values
+ * and the UI renders the localized title from string resources. Unknown
+ * tokens land in [SectionKind.Other] and the raw header text is shown
+ * verbatim — no per-language mapping is required here.
  */
 object ChangelogParser {
 
@@ -27,12 +34,18 @@ object ChangelogParser {
         var currentDate: String = ""
         val currentSections = mutableListOf<ChangelogSection>()
 
+        var sectionKind: SectionKind? = null
         var sectionTitle: String? = null
         var sectionItems = mutableListOf<String>()
 
         fun flushSection() {
-            val title = sectionTitle ?: return
-            currentSections += ChangelogSection(title, sectionItems.toList())
+            val kind = sectionKind ?: return
+            currentSections += ChangelogSection(
+                kind = kind,
+                rawTitle = sectionTitle ?: "",
+                items = sectionItems.toList(),
+            )
+            sectionKind = null
             sectionTitle = null
             sectionItems = mutableListOf()
         }
@@ -71,7 +84,9 @@ object ChangelogParser {
 
                 SECTION.matches(line) -> {
                     flushSection()
-                    sectionTitle = SECTION.find(line)!!.groupValues[1].trim()
+                    val token = SECTION.find(line)!!.groupValues[1].trim()
+                    sectionKind = SectionKind.fromToken(token)
+                    sectionTitle = token
                 }
 
                 BULLET.matches(line) -> {

@@ -186,4 +186,12 @@
     <string name="changelog_button">Volledige changelog</string>
     <string name="changelog_dismiss">Begrepen</string>
     <string name="changelog_close">Sluiten</string>
+
+    <!-- Changelog Section -->
+    <string name="changelog_section_added">Toegevoegd</string>
+    <string name="changelog_section_fixed">Opgelost</string>
+    <string name="changelog_section_changed">Gewijzigd</string>
+    <string name="changelog_section_removed">Verwijderd</string>
+    <string name="changelog_section_deprecated">Verouderd</string>
+    <string name="changelog_section_security">Beveiliging</string>
 </resources>
