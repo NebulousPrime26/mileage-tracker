@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.nebulousprime26.mileage_tracker.R
@@ -32,6 +37,8 @@ import com.nebulousprime26.mileage_tracker.ui.dialogs.ExportKeyDialog
 import com.nebulousprime26.mileage_tracker.ui.dialogs.ImportConfirmDialog
 import com.nebulousprime26.mileage_tracker.ui.dialogs.ImportDoneDialog
 import com.nebulousprime26.mileage_tracker.ui.dialogs.ImportKeyDialog
+
+import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogContent
 
 @Composable
 fun LandingScreen(
@@ -44,6 +51,7 @@ fun LandingScreen(
     val shareUri by viewModel.shareUri.collectAsStateWithLifecycle()
     val busy = backupState is LandingViewModel.BackupState.Working
     val context = LocalContext.current
+    val changelogState by viewModel.changelog.collectAsStateWithLifecycle()
 
     val importPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -60,6 +68,58 @@ fun LandingScreen(
         }
         context.startActivity(Intent.createChooser(intent, null))
         viewModel.clearShareUri()
+    }
+
+    // Shows every release newer than the last one the user dismissed.
+    if (changelogState.showPopup) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissChangelog,
+            title = { Text(stringResource(R.string.changelog_title)) },
+            text = {
+                ChangelogContent(
+                    releases = changelogState.newReleases,
+                    modifier = Modifier.heightIn(max = 420.dp),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = viewModel::dismissChangelog) {
+                    Text(stringResource(R.string.changelog_dismiss))
+                }
+            },
+        )
+    }
+
+    if (changelogState.showFullChangelog) {
+        Dialog(
+            onDismissRequest = viewModel::closeFullChangelog,
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.changelog_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = viewModel::closeFullChangelog) {
+                            Text(stringResource(R.string.changelog_close))
+                        }
+                    }
+                    ChangelogContent(
+                        releases = changelogState.allReleases,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
     }
 
     Surface(
@@ -124,6 +184,15 @@ fun LandingScreen(
                     ) {
                         Text(stringResource(R.string.landing_share))
                     }
+                }
+
+                TextButton(
+                    onClick = viewModel::openFullChangelog,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                ) {
+                    Text(stringResource(R.string.changelog_button))
                 }
             }
 

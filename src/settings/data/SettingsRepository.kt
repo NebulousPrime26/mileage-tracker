@@ -78,4 +78,10 @@ class SettingsRepository(private val context: Context) {
     val allowSpacesInPostal: Flow<Boolean> = booleanPref("allow_spaces_in_postal", false)
     suspend fun setAllowSpacesInPostal(value: Boolean) =
         setBoolean("allow_spaces_in_postal", value)
+
+    val lastSeenChangelogVersion: Flow<String> =
+        stringPref("last_seen_changelog_version") { it ?: "" }
+
+    suspend fun setLastSeenChangelogVersion(value: String) =
+        setString("last_seen_changelog_version", value) { it }
 }
