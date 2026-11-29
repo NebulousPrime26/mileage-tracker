@@ -35,6 +35,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/** Width the section title is pushed in by the icon + spacer. Bullets align here. */
+private val SectionIndent = 22.dp
+
 /**
  * Renders a list of releases in the CHANGELOG.md visual style.
  * Reused by both the popup and the full-changelog dialog.
@@ -109,6 +112,8 @@ private fun ChangelogSectionBlock(section: ChangelogSection) {
     }
 
     Column(modifier = Modifier.padding(top = 14.dp)) {
+
+        // Section header: icon + title.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = section.kind.icon(),
@@ -124,8 +129,15 @@ private fun ChangelogSectionBlock(section: ChangelogSection) {
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        section.items.forEach { item ->
-            ChangelogBullet(item)
+
+        // Bullets indented under the title text, so the hierarchy reads
+        // title → items instead of two parallel columns.
+        Column(
+            modifier = Modifier.padding(start = SectionIndent),
+        ) {
+            section.items.forEach { item ->
+                ChangelogBullet(item)
+            }
         }
     }
 }
@@ -156,7 +168,7 @@ private fun ChangelogBullet(text: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp, start = 2.dp),
+            .padding(top = 6.dp),
     ) {
         Text(
             text = "•",
