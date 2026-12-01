@@ -1,3 +1,5 @@
+[![Get it on Obtainium](assets/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.nebulousprime26.mileage_tracker%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FNebulousPrime26%2Fmileage-tracker%22%2C%22author%22%3A%22NebulousPrime26%22%2C%22name%22%3A%22Mileage%20Tracker%22%2C%22icon%22%3A%22https%3A%2F%2Fraw.githubusercontent.com%2FNebulousPrime26%2Fmileage-tracker%2Fmain%2Fassets%2Ficon.png%22%7D)
+
 # Mileage
 
 A personal mileage tracker for Android. Log trips, track distance and travel time, and see the totals broken down by year and by private vs. business use.
