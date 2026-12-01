@@ -1,3 +1,8 @@
+## [0.0.5] - TBD
+
+### Fixed
+- Typos in the English changelog.
+
 ## [0.0.4] - 2026-11-29
 
 ### Added

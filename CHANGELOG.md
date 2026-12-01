@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.5] - TBD
+
+### Added
+- Tests.
+
+### Fixed
+- Typos in the English changelog.
+
+### Removed
+- Debug APK build when performing a PR.
+
+### Other
+- Bump "junit" from junit-4 to junit-5.
+
 ## [0.0.4] - 2026-11-29
 
 ### Added
