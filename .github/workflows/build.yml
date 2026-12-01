@@ -1,8 +1,6 @@
 name: Build APK
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 env:
@@ -12,56 +10,6 @@ env:
   KOTLIN_CLI_CACHE: $HOME/.cache/JetBrains/Kotlin/cli
 
 jobs:
-  # ─────────────────────────────────────────────────────────────────
-  # Debug APK — runs on pushes to main only. No secrets required.
-  # ─────────────────────────────────────────────────────────────────
-  debug:
-    name: Debug APK
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push'
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Cache Kotlin Toolchain
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/JetBrains/Kotlin/cli
-          key: ${{ runner.os }}-kotlin-toolchain-${{ hashFiles('**/module.yaml', '**/project.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-kotlin-toolchain-
-
-      - name: Make Kotlin wrapper executable
-        run: chmod +x ./kotlin
-
-      - name: Build debug APK
-        run: ./kotlin build
-
-      - name: Find APK
-        id: find-apk
-        run: |
-          APK_PATH=$(find build -name "*.apk" -type f | head -1)
-          if [ -z "$APK_PATH" ]; then
-            echo "No APK found"
-            exit 1
-          fi
-          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
-          echo "Found APK: $APK_PATH"
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: mileage-debug-apk
-          path: ${{ steps.find-apk.outputs.apk_path }}
-          retention-days: 14
-
   # ─────────────────────────────────────────────────────────────────
   # Release APK — manual trigger only. Requires signing secrets.
   #
@@ -77,7 +25,6 @@ jobs:
   release:
     name: Release APK
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'
     permissions:
       contents: write   # required to create a release
 
