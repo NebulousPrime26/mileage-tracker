@@ -1,3 +1,8 @@
+## [0.0.5] - TBD
+
+### Opgelost
+- Typefouten in de engelse changelog.
+
 ## [0.0.4] - 2026-11-29
 
 ### Toegevoegd
