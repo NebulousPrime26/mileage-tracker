@@ -16,6 +16,8 @@ import java.util.Locale
 
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.db.local.Trip
+import com.nebulousprime26.mileage_tracker.db.utils.toJson
+import com.nebulousprime26.mileage_tracker.db.utils.toTrip
 
 /**
  * Thrown when a backup operation fails. Carries a string resource ID
@@ -63,33 +65,6 @@ object TripBackup {
         val arr = root.getJSONArray("trips")
         return (0 until arr.length()).map { arr.getJSONObject(it).toTrip() }
     }
-
-    private fun Trip.toJson(): JSONObject = JSONObject().apply {
-        put("startDate", startDate)
-        put("endDate", endDate)
-        put("startPostalCode", startPostalCode)
-        put("endPostalCode", endPostalCode)
-        put("licensePlate", licensePlate)
-        put("startMileage", startMileage)
-        put("endMileage", endMileage)
-        put("isPrivate", isPrivate)
-        put("notes", notes)
-        put("isDraft", isDraft)
-    }
-
-    private fun JSONObject.toTrip(): Trip = Trip(
-        id = 0L, // always a new row on import
-        startDate = getLong("startDate"),
-        endDate = getLong("endDate"),
-        startPostalCode = getString("startPostalCode"),
-        endPostalCode = getString("endPostalCode"),
-        licensePlate = optString("licensePlate", ""),
-        startMileage = getDouble("startMileage"),
-        endMileage = getDouble("endMileage"),
-        isPrivate = getBoolean("isPrivate"),
-        notes = optString("notes", ""),
-        isDraft = optBoolean("isDraft", false),
-    )
 
     // ── Downloads ────────────────────────────────────────────────────
 

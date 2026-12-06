@@ -3,29 +3,35 @@ package com.nebulousprime26.mileage_tracker.db.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+private const val ID = "id"
+private const val START_DATE = "startDate"
+private const val END_DATE = "endDate"
+private const val START_POSTAL_CODE = "startPostalCode"
+private const val END_POSTAL_CODE = "endPostalCode"
+private const val LICENSE_PLATE = "licensePlate"
+private const val START_MILEAGE = "startMileage"
+private const val END_MILEAGE = "endMileage"
+private const val IS_PRIVATE = "isPrivate"
+private const val NOTES = "notes"
+private const val IS_DRAFT = "isDraft"
+
 @Entity(tableName = "trips")
 data class Trip(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
-    /** When the trip began, as epoch millis. */
-    val startDate: Long,
-    /** When the trip ended, as epoch millis. Placeholder for drafts. */
-    val endDate: Long,
+    val startDate: Long, /** Start of trip (in epoch millis). */
+    val endDate: Long, /** End of trip (in epoch millis). Placeholder for drafts. */
     val startPostalCode: String,
     val endPostalCode: String,
-    /** Optional vehicle identifier. Empty means "not specified". */
     val licensePlate: String,
-    val startMileage: Double,
-    /** Odometer at trip end. Placeholder for drafts. */
-    val endMileage: Double,
-    val isPrivate: Boolean,
+    val startMileage: Double, /** Odometer at start of trip. */
+    val endMileage: Double, /** Odometer at end of trip. Placeholder for drafts. */
+    val isPrivate: Boolean, /** Whether it's a private or business trip. */
     val notes: String,
-    /** True when the trip was saved without completing all required fields. */
-    val isDraft: Boolean,
+    val isDraft: Boolean, /** True when the trip was saved without completing all required fields. */
 ) {
     val distance: Double
         get() = (endMileage - startMileage).coerceAtLeast(0.0)
 
-    /** Elapsed time of the trip in milliseconds. */
     val durationMillis: Long
         get() = (endDate - startDate).coerceAtLeast(0L)
 }
