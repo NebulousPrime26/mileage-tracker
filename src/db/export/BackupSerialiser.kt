@@ -16,6 +16,8 @@ import java.util.Locale
 
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.db.local.Trip
+import com.nebulousprime26.mileage_tracker.db.utils.toJson
+import com.nebulousprime26.mileage_tracker.db.utils.toTrip
 
 /**
  * Thrown when a backup operation fails. Carries a string resource ID
@@ -61,7 +63,7 @@ object TripBackup {
             )
         }
         val arr = root.getJSONArray("trips")
-        return (0 until arr.length()).map { Trip.fromJson(arr.getJSONObject(it)) }
+        return (0 until arr.length()).map { arr.getJSONObject(it).toTrip() }
     }
 
     // ── Downloads ────────────────────────────────────────────────────
