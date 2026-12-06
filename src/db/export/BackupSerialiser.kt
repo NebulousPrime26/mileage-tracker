@@ -61,35 +61,8 @@ object TripBackup {
             )
         }
         val arr = root.getJSONArray("trips")
-        return (0 until arr.length()).map { arr.getJSONObject(it).toTrip() }
+        return (0 until arr.length()).map { Trip.fromJson(arr.getJSONObject(it)) }
     }
-
-    private fun Trip.toJson(): JSONObject = JSONObject().apply {
-        put("startDate", startDate)
-        put("endDate", endDate)
-        put("startPostalCode", startPostalCode)
-        put("endPostalCode", endPostalCode)
-        put("licensePlate", licensePlate)
-        put("startMileage", startMileage)
-        put("endMileage", endMileage)
-        put("isPrivate", isPrivate)
-        put("notes", notes)
-        put("isDraft", isDraft)
-    }
-
-    private fun JSONObject.toTrip(): Trip = Trip(
-        id = 0L, // always a new row on import
-        startDate = getLong("startDate"),
-        endDate = getLong("endDate"),
-        startPostalCode = getString("startPostalCode"),
-        endPostalCode = getString("endPostalCode"),
-        licensePlate = optString("licensePlate", ""),
-        startMileage = getDouble("startMileage"),
-        endMileage = getDouble("endMileage"),
-        isPrivate = getBoolean("isPrivate"),
-        notes = optString("notes", ""),
-        isDraft = optBoolean("isDraft", false),
-    )
 
     // ── Downloads ────────────────────────────────────────────────────
 

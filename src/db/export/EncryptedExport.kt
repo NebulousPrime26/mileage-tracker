@@ -29,16 +29,3 @@ private suspend fun serialiseTrips(context: Context): ByteArray {
 
     return root.toString().toByteArray(Charsets.UTF_8)
 }
-
-private fun Trip.toJson(): JSONObject = JSONObject().apply {
-    put("startDate", startDate)
-    put("endDate", endDate)
-    put("startPostalCode", startPostalCode)
-    put("endPostalCode", endPostalCode)
-    put("licensePlate", licensePlate)
-    put("startMileage", startMileage)
-    put("endMileage", endMileage)
-    put("isPrivate", isPrivate)
-    put("notes", notes)
-    put("isDraft", isDraft)
-}
