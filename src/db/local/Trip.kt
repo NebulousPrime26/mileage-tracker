@@ -48,4 +48,20 @@ data class Trip(
         put(NOTES, notes)
         put(IS_DRAFT, isDraft)
     }
+    
+    companion object {
+        fun fromJson(json: JSONObject): Trip = Trip(
+            id = json.getLong(ID),
+            startDate = json.getLong(START_DATE),
+            endDate = json.getLong(END_DATE),
+            startPostalCode = json.getString(START_POSTAL_CODE),
+            endPostalCode = json.getString(END_POSTAL_CODE),
+            licensePlate = json.getString(LICENSE_PLATE),
+            startMileage = json.getDouble(START_MILEAGE),
+            endMileage = json.getDouble(END_MILEAGE),
+            isPrivate = json.getBoolean(IS_PRIVATE),
+            notes = json.getString(NOTES),
+            isDraft = json.getBoolean(IS_DRAFT),
+        )
+    }
 }
