@@ -28,7 +28,7 @@ settings:
     versionName: "0.0.4"
     signing:
       enabled: true
-      propertiesFile: ./.keystores/keystore.properties
+      propertiesFile: keystore.properties
   compose: enabled
   junit: junit-5
   kotlin:
