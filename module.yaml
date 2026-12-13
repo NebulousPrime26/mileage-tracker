@@ -23,11 +23,12 @@ test-dependencies:
 settings:
   android:
     namespace: "com.nebulousprime26.mileage_tracker"
+    applicationId: "com.nebulousprime26.mileage_tracker"
     versionCode: 4
     versionName: "0.0.4"
     signing:
       enabled: true
-      propertiesFile: ./.keystores/keystore.properties
+      propertiesFile: keystore.properties
   compose: enabled
   junit: junit-5
   kotlin:
