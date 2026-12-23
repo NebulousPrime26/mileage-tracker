@@ -1,0 +1,168 @@
+package com.nebulousprime26.mileage_tracker.update
+
+import android.app.Application
+import android.content.Intent
+import android.content.IntentSender
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+sealed interface UpdateState {
+    object Idle : UpdateState
+    object Checking : UpdateState
+    object UpToDate : UpdateState
+    
+    data class Available(val release: UpdateRelease) : UpdateState
+    
+    data class Downloading(
+        val release: UpdateRelease,
+        val downloadedBytes: Long,
+    ) : UpdateState
+    
+    data class Ready(val update: DownloadedUpdate) : UpdateState
+    
+    data class InstallPermissionRequired(
+        val update: DownloadedUpdate,
+    ) : UpdateState
+    
+    object Installing : UpdateState
+    
+    data class ConfirmationRequired(
+        val intent: Intent,
+    ) : UpdateState
+    
+    object Installed : UpdateState
+    
+    data class Failed(
+        val diagnostic: String,
+    ) : UpdateState
+}
+
+class UpdateViewModel(app: Application) : AndroidViewModel(app) {
+    private val repository = UpdateRepository(app)
+    private val installer = UpdateInstaller(app)
+    
+    private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    val state = _state.asStateFlow()
+    
+    private var operation: Job? = null
+    
+    fun checkForUpdate() {
+        runOperation(
+            initial = UpdateState.Checking,
+            onCancelled = UpdateState.Idle,
+        ) {
+            val release = repository.checkForUpdate()
+            
+            _state.value = if (release == null) {
+                UpdateState.UpToDate
+            } else {
+                UpdateState.Available(release)
+            }
+        }
+    }
+    
+    fun download() {
+        val available = _state.value as? UpdateState.Available
+            ?: error("An available update is required before downloading")
+        
+        runOperation(
+            initial = UpdateState.Downloading(available.release, 0),
+            onCancelled = available,
+        ) {
+            val downloaded = repository.download(available.release) { bytes ->
+                _state.value = UpdateState.Downloading(
+                    available.release,
+                    bytes,
+                )
+            }
+            
+            _state.value = UpdateState.Ready(downloaded)
+        }
+    }
+    
+    fun cancelDownload() {
+        check(_state.value is UpdateState.Downloading) {
+            "No update download is running"
+        }
+        operation?.cancel()
+    }
+    
+    fun InstallPermissionIntent(): Intent = installer.permissionIntent()
+    
+    fun install(statusReceiver: IntentSender) {
+        val update = when (val current = _state.value) {
+            is UpdateState.Ready -> current.update
+            is UpdateState.InstallPermissionRequired -> current.update
+            else -> error("A downloaded update is required before installation")
+        }
+        
+        runOperation(
+            initial = UpdateState.Installing,
+            onCancelled = UpdateState.Ready(update),
+        ) {
+            if (!installer.canInstallPackages()) {
+                _state.value = UpdateState.InstallPermissionRequired(update)
+            } else {
+                installer.install(update.apk, statusReceiver)
+            }
+        }
+    }
+    
+    fun onInstallationResult(result: Intent) {
+        _state.value = when (val status = UpdateInstaller.readStatus(result)) {
+            is InstallationStatus.ConfirmationRequired ->
+                UpdateState.ConfirmationRequired(status.intent)
+                
+            InstallationStatus.Installed ->
+                UpdateState.Installed
+            
+            is InstallationStatus.Failed -> {
+                Log.e(TAG, "Installation failed: ${status.diagnostic}")
+                UpdateState.Failed(status.diagnostic)
+            }
+        }
+    }
+    
+    private fun runOperation(
+        initial: UpdateState,
+        onCancelled: UpdateState,
+        block: suspend () -> Unit,
+    ) {
+        check(operation?.isActive != true) {
+            "Another update operation is already running"
+        }
+        
+        _state.value = initial
+        
+        operation = viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                _state.value = onCancelled
+                throw e
+            } catch (e: IOException) {
+                reportFailure(e)
+            } catch (e: SecurityException) {
+                reportFailure(e)
+            }
+        }
+    }
+    
+    private fun reportFailure(error: Exception) {
+        Log.e(TAG, "Update operation failed", error)
+        _state.value = UpdateState.Failed(
+            error.message ?: "Update operation failed"
+        )
+    }
+    
+    private companion object {
+        const val TAG = "UpdateViewModel"
+    }
+}
