@@ -94,7 +94,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         operation?.cancel()
     }
     
-    fun InstallPermissionIntent(): Intent = installer.permissionIntent()
+    fun installPermissionIntent(): Intent = installer.permissionIntent()
     
     fun install(statusReceiver: IntentSender) {
         val update = when (val current = _state.value) {
