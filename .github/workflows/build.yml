@@ -168,7 +168,7 @@ jobs:
           import os
           from pathlib import Path
 
-          apk = PATH(os.environ["RUNNER_TEMP"]) / "mileage-release.apk"
+          apk = Path(os.environ["RUNNER_TEMP"]) / "mileage-release.apk"
 
           if not apk.is_file() or apk.stat().st_size == 0:
               raise RuntimeError("Release APK is missing or empty")
@@ -191,7 +191,7 @@ jobs:
           output = apk.with_name("update.json")
           output.write_text(
               json.dumps(metadata, indent=2) + "\n",
-              endcoding="utf-8",
+              encoding="utf-8",
           )
 
           print(output.read_text(encoding="utf-8"))
