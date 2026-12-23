@@ -1,7 +1,7 @@
 package com.nebulousprime26.mileage_tracker.update
 
 import android.content.Context
-import android.core.content.pm.PackageInfoCompat
+import androidx.core.content.pm.PackageInfoCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -13,7 +13,7 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import java.net.HttpURLConnection
-import java.io.URL
+import java.net.URL
 import java.security.MessageDigest
 import java.util.Locale
 
@@ -47,7 +47,7 @@ class UpdateRepository(context: Context) {
         release: UpdateRelease,
         onProgress: (downloadedBytes: Long) -> Unit,
     ): DownloadedUpdate = withContext(Dispatchers.IO) {
-        val directory = File(app.cacheDir, "updated")
+        val directory = File(app.cacheDir, "updates")
         if (!directory.isDirectory && !directory.mkdirs()) {
             throw IOException("could not create update directory")
         }
@@ -148,7 +148,7 @@ class UpdateRepository(context: Context) {
         }
         
         val versionCode = metadata.getLong("versionCode")
-        val versionName = metadata.getLong("versionName")
+        val versionName = metadata.getString("versionName")
         val size = metadata.getLong("sizeBytes")
         val hash = metadata.getString("sha256")
         
@@ -213,14 +213,14 @@ class UpdateRepository(context: Context) {
         limit: Long,
         onProgress: (Long) -> Unit,
     ): Long {
-        val current = URL(url)
+        var current = URL(url)
         
         repeat(6) {
             currentCoroutineContext().ensureActive()
             
             if (
                 current.protocol != "https" ||
-                current.host != ALLOWED_HOSTS ||
+                current.host !in ALLOWED_HOSTS ||
                 current.port !in listOf(-1, 443) ||
                 current.userInfo != null
             ) {
