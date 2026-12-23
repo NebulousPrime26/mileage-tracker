@@ -23,7 +23,7 @@ sealed interface InstallationStatus {
 
 class UpdateInstaller(context: Context) {
     private val app = context.applicationContext
-    private val installer = app.packageManager.PackageInstaller
+    private val installer = app.packageManager.packageInstaller
     
     fun canInstallPackages(): Boolean =
         app.packageManager.canRequestPackageInstalls()
@@ -31,7 +31,7 @@ class UpdateInstaller(context: Context) {
     fun permissionIntent(): Intent =
         Intent(
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-            Uri.parse("pacakge:${app.packageName}"),
+            Uri.parse("package:${app.packageName}"),
         )
     
     suspend fun install(
@@ -41,7 +41,7 @@ class UpdateInstaller(context: Context) {
         if (!canInstallPackages()) {
             throw SecurityException("Permission to install app updates is required")
         }
-        if (!apk.isFile || apk.Length() == 0L) {
+        if (!apk.isFile || apk.length() == 0L) {
             throw IOException("Downloaded APK is missing or empty")
         }
         
@@ -51,7 +51,7 @@ class UpdateInstaller(context: Context) {
             setAppPackageName(app.packageName)
             setSize(apk.length())
             
-            if (Build.VERSION_SDK.INT >= Build.VERSION_CODES.S) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 setRequireUserAction(
                     PackageInstaller.SessionParams.USER_ACTION_REQUIRED
                 )
@@ -59,7 +59,7 @@ class UpdateInstaller(context: Context) {
         }
         
         val sessionId = installer.createSession(parameters)
-        val committed = false
+        var committed = false
         
         try {
             installer.openSession(sessionId).use { session ->
