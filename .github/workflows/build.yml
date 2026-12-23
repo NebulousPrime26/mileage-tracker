@@ -117,24 +117,85 @@ jobs:
 
       - name: Read version from built APK
         id: version
+        shell: bash
         run: |
-          # Find the newest aapt in the preinstalled Android SDK.
+          set -euo pipefail
+
           AAPT=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" \
             -name "aapt" -type f | sort -V | tail -1)
+
           if [ -z "$AAPT" ]; then
             echo "::error::Could not locate aapt in Android SDK"
             exit 1
           fi
-          echo "Using aapt: $AAPT"
 
-          VERSION=$("$AAPT" dump badging "$RUNNER_TEMP/mileage-release.apk" \
-            | grep -oP "versionName='\K[^']+")
-          if [ -z "$VERSION" ]; then
-            echo "::error::Could not read versionName from APK"
+          BADGING=$("$AAPT" dump badging "$RUNNER_TEMP/mileage-release.apk")
+          PACKAGE_INFO=$(printf '%s\n' "$BADGING" | grep '^package:')
+
+          APPLICATION_ID=$(printf '%s\n' "$PACKAGE_INFO" \
+            | sed -n "s/.*name='\([^']*\)'.*/\1/p")
+          VERSION=$(printf '%s\n' "$PACKAGE_INFO" \
+            | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          VERSION_CODE=$(printf '%s\n' "$PACKAGE_INFO" \
+            | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
+
+          if [ "$APPLICATION_ID" != "com.nebulousprime26.mileage_tracker" ]; then
+            echo "::error::Unexpected application ID: $APPLICATION_ID"
             exit 1
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Version: $VERSION"
+
+          if [ -z "$VERSION" ] || ! [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Missing or invalid APK version information"
+            exit 1
+          fi
+
+          {
+            echo "version=$VERSION"
+            echo "version_code=$VERSION_CODE"
+            echo "application_id=$APPLICATION_ID"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate update metadata
+        shell: bash
+        env:
+          APP_ID: ${{ steps.version.outputs.application_id }}
+          APP_VERSION_NAME: ${{ steps.version.outputs.version }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          apk = PATH(os.environ["RUNNER_TEMP"]) / "mileage-release.apk"
+
+          if not apk.is_file() or apk.stat().st_size == 0:
+              raise RuntimeError("Release APK is missing or empty")
+          
+          digest = hashlib.sha256()
+          with apk.open("rb") as source:
+              for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                  digest.update(chunk)
+          
+          metadata = {
+              "schemaVersion": 1,
+              "applicationId": os.environ["APP_ID"],
+              "versionCode": int(os.environ["APP_VERSION_CODE"]),
+              "versionName": os.environ["APP_VERSION_NAME"],
+              "apkAsset": apk.name,
+              "sizeBytes": apk.stat().st_size,
+              "sha256": digest.hexdigest(),
+          }
+
+          output = apk.with_name("update.json")
+          output.write_text(
+              json.dumps(metadata, indent=2) + "\n",
+              endcoding="utf-8",
+          )
+
+          print(output.read_text(encoding="utf-8"))
+          PY
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v7
@@ -151,8 +212,10 @@ jobs:
           draft: false
           prerelease: ${{ contains(steps.version.outputs.version, '-') }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             ${{ runner.temp }}/mileage-release.apk
+            ${{ runner.temp }}/update.json
 
       - name: Clean up keystore
         if: always()
