@@ -1,40 +1,57 @@
-## [0.0.5] - TBD
+## [0.0.5] - 2026-12-24
+
+### Added
+- Download and install updates from Settings.
+- Check for updates on startup over Wi-Fi.
+- Automatic checks are on by default and can be turned off.
 
 ### Fixed
 - Typos in the English changelog.
+- Shorter changelog entries for easier reading on phones.
+
+### Other
+- Kotlin Toolchain: 0.13.0 to 0.15.0.
+- activity-compose: 1.13.0 to 1.13.1.
+- sqlcipher-android: 4.20.0 to 4.22.0.
+- room-testing: 2.6.1 to 2.8.5.
+- robolectric: 4.11.1 to 4.18.1.
+- androidx.test:core: 1.5.0 to 1.7.0.
+- junit 4.13.2 replaced by junit-jupiter-api 6.1.3.
 
 ## [0.0.4] - 2026-11-29
 
 ### Added
-- In-app changelog accessible from the landing screen.
-- Complete Dutch localisation for the changelog.
+- Changelog on the landing screen.
+- Dutch changelog translation.
 
 ### Changed
-- Implemented a database migration pattern to ensure safe schema upgrades.
-- Refactored codebase to modularise features (for future changes).
+- Safer database upgrades.
+- Modular code for future changes.
 
 ### Other
-- Bump "Kotlin Toolchain" compiler from 0.12.2 to 0.13.0.
-- Bump "sqlcipher-android" dependency from 4.19.1 to 4.20.0.
-- Bump "datastore-preferences" dependency from 1.2.1 to 1.3.0.
-- Bump "lifecycle-viewmodel-compose" dependency from 2.11.0 to 2.11.1.
-- Bump "lifecycle-runtime-compose" dependency from 2.11.0 to 2.11.1.
+- Kotlin Toolchain: 0.12.2 to 0.13.0.
+- sqlcipher-android: 4.19.1 to 4.20.0.
+- datastore-preferences: 1.2.1 to 1.3.0.
+- lifecycle-viewmodel-compose: 2.11.0 to 2.11.1.
+- lifecycle-runtime-compose: 2.11.0 to 2.11.1.
 
 ## [0.0.3] - 2026-09-29
 
 ### Fixed
-- Restore auto-fill behavior after saving a trip as a draft.
+- Auto-fill after saving a draft.
 
 ## [0.0.2] - 2026-09-27
 
 ### Fixed
-- Draft trips not visible in the trips menu.
+- Missing drafts in the trip list.
 
 ## [0.0.1] - 2026-09-27
 
 ### Added
-- Trip drafts, private/business trip types, and trip details including dates, postal codes, odometer readings, license plate, and notes.
-- Auto-fill defaults from the last completed trip, with an option to pre-fill a return trip.
-- Yearly and date-range statistics for mileage and travel time, split by private and business use.
+- Trip logging with drafts and private/business categories.
+- Dates, postal codes, odometer readings, license plates, and notes.
+- Auto-fill from completed trips, with optional return trips.
+- Mileage and travel-time statistics by year or date range.
+- Separate statistics for private and business trips.
 - Theme, layout, and auto-fill settings.
-- Encrypted local trip storage using SQLCipher and Android Keystore-backed key management.
+- SQLCipher-encrypted storage with Android Keystore-protected keys.

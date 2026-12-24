@@ -48,6 +48,17 @@ update. No scheduled background checks, automatic downloads, or unattended
 installations are performed. Manual checks remain available in Settings and
 report errors there.
 
+## Tests
+
+Ordinary unit tests use the JUnit Jupiter API and engine (JUnit 5).
+Robolectric 4.11.1 tests retain their JUnit 4 runner and lifecycle annotations
+and run on the JUnit Platform through the Vintage engine. JUnit 4 remains a
+transitive dependency for these tests; it is no longer declared directly.
+New tests should use `org.junit.jupiter.api.Test` unless they require the
+Robolectric runner.
+
+Run the test suite on Windows with `.\kotlin.bat test`.
+
 ## Tech stack
 
 | Component | Choice |
