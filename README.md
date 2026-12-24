@@ -60,6 +60,12 @@ Backup state and actions belong to [BackupViewModel](src/feature/backup/BackupVi
 The [landing route](src/feature/landing/LandingRoute.kt) wires file picking,
 CSV sharing, and backup dialogs; the landing ViewModel handles changelog state.
 
+Trip lists separate [row rendering](src/feature/trips/list/TripRow.kt),
+[filter logic](src/feature/trips/list/TripFilter.kt), and
+[filter UI](src/feature/trips/list/TripFilterSheet.kt).
+Entry's [date/time field](src/feature/trips/entry/DateTimePickerField.kt) is separate
+from form state and save validation.
+
 Shared database code and migrations live in [src/data/database](src/data/database/).
 Shared preferences and their models live in [src/data/preferences](src/data/preferences/).
 Tests mirror the source packages under [tests/data](tests/data/) and
