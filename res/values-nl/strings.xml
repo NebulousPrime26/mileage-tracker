@@ -134,7 +134,6 @@
     <string name="update_title">App-updates</string>
     <string name="update_automatic_checks">Automatisch controleren op updates</string>
     <string name="update_automatic_checks_description">Controleer via wifi op updates bij het openen van de app. Handmatig bijwerken blijft mogelijk als dit is uitgeschakeld.</string>
-    <string name="update_description">Controleer GitHub op de nieuwste stabiele versie. Updates worden alleen gedownload en geïnstalleerd als je daarvoor kiest.</string>
     <string name="update_check">Controleren op updates</string>
     <string name="update_checking">Controleren op updates…</string>
     <string name="update_up_to_date">Je gebruikt de nieuwste stabiele versie.</string>

@@ -68,7 +68,7 @@ fun UpdateSettings(
                             stringResource(R.string.update_failed, current.diagnostic),
                             color = MaterialTheme.colorScheme.error,
                         )
-                    else -> Text(stringResource(R.string.update_description))
+                    else -> Unit
                 }
                 TextButton(onClick = viewModel::checkForUpdate) {
                     Text(stringResource(R.string.update_check))
