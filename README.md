@@ -66,6 +66,11 @@ Trip lists separate [row rendering](src/feature/trips/list/TripRow.kt),
 Entry's [date/time field](src/feature/trips/entry/DateTimePickerField.kt) is separate
 from form state and save validation.
 
+Statistics separate [calculations](src/feature/stats/StatsCalculator.kt),
+[charts](src/feature/stats/MonthlyLineChart.kt), and
+[tables](src/feature/stats/StatsTable.kt).
+Trip and statistics filters share [date-picker conversions](src/core/time/DatePickerConversions.kt).
+
 Shared database code and migrations live in [src/data/database](src/data/database/).
 Shared preferences and their models live in [src/data/preferences](src/data/preferences/).
 Tests mirror the source packages under [tests/data](tests/data/) and

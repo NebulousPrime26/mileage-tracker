@@ -7,11 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
-import java.util.Calendar
 
-import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.feature.stats.model.MonthlyStats
 import com.nebulousprime26.mileage_tracker.feature.stats.model.YearlyStats
 import com.nebulousprime26.mileage_tracker.data.database.TripDao
@@ -38,29 +35,7 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
         _filterStart,
         _filterEnd,
     ) { trips, start, end ->
-        trips
-            .filter { trip ->
-                (start == null || trip.startDate >= start) &&
-                (end == null || trip.startDate <= end)
-            }
-            .groupBy { trip ->
-                Calendar.getInstance().apply { timeInMillis = trip.startDate }
-                    .get(Calendar.YEAR)
-            }
-            .map { (year, yearTrips) ->
-                val privateTrips = yearTrips.filter { it.isPrivate }
-                val businessTrips = yearTrips.filter { !it.isPrivate }
-                YearlyStats(
-                    year = year,
-                    privateMileage = privateTrips.sumOf { it.distance },
-                    businessMileage = businessTrips.sumOf { it.distance },
-                    privateDurationMillis = privateTrips.sumOf { it.durationMillis },
-                    businessDurationMillis = businessTrips.sumOf { it.durationMillis },
-                    privateTripCount = privateTrips.size,
-                    businessTripCount = businessTrips.size,
-                )
-            }
-            .sortedBy { it.year }
+        StatsCalculator.yearlyStats(trips, start, end)
     }
         .stateIn(
             scope = viewModelScope,
@@ -73,30 +48,7 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
         _filterStart,
         _filterEnd,
     ) { trips, start, end ->
-        trips
-            .filter { trip ->
-                (start == null || trip.startDate >= start) &&
-                (end == null || trip.startDate <= end)
-            }
-            .groupBy { trip ->
-                val cal = Calendar.getInstance().apply { timeInMillis = trip.startDate }
-                cal.get(Calendar.YEAR) to cal.get(Calendar.MONTH)
-            }
-            .map { (key, monthTrips) ->
-                val privateTrips = monthTrips.filter { it.isPrivate }
-                val businessTrips = monthTrips.filter { !it.isPrivate }
-                MonthlyStats(
-                    year = key.first,
-                    month = key.second,
-                    privateMileage = privateTrips.sumOf { it.distance },
-                    businessMileage = businessTrips.sumOf { it.distance },
-                    privateDurationMillis = privateTrips.sumOf { it.durationMillis },
-                    businessDurationMillis = businessTrips.sumOf { it.durationMillis },
-                    privateTripCount = privateTrips.size,
-                    businessTripCount = businessTrips.size,
-                )
-            }
-            .sortedWith(compareBy({ it.year }, { it.month }))
+        StatsCalculator.monthlyStats(trips, start, end)
     }
         .stateIn(
             scope = viewModelScope,

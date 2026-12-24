@@ -57,13 +57,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlin.math.roundToInt
 
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.time.endOfDayLocal
+import com.nebulousprime26.mileage_tracker.core.time.startOfDayLocal
+import com.nebulousprime26.mileage_tracker.core.time.toUtcDateMillis
 
 private const val FILTER_SHEET_ANIM_MS = 350
 private const val FILTER_SHEET_SNAP_MS = 200
@@ -517,46 +518,4 @@ private fun CategoryChip(
         onClick = onClick,
         label = { Text(label) },
     )
-}
-
-private fun toUtcDateMillis(localMillis: Long): Long {
-    val local = Calendar.getInstance().apply { timeInMillis = localMillis }
-    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        clear()
-        set(
-            local.get(Calendar.YEAR),
-            local.get(Calendar.MONTH),
-            local.get(Calendar.DAY_OF_MONTH),
-        )
-    }.timeInMillis
-}
-
-private fun startOfDayLocal(utcDateMillis: Long): Long {
-    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        timeInMillis = utcDateMillis
-    }
-    return Calendar.getInstance().apply {
-        set(Calendar.YEAR, utc.get(Calendar.YEAR))
-        set(Calendar.MONTH, utc.get(Calendar.MONTH))
-        set(Calendar.DAY_OF_MONTH, utc.get(Calendar.DAY_OF_MONTH))
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
-}
-
-private fun endOfDayLocal(utcDateMillis: Long): Long {
-    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        timeInMillis = utcDateMillis
-    }
-    return Calendar.getInstance().apply {
-        set(Calendar.YEAR, utc.get(Calendar.YEAR))
-        set(Calendar.MONTH, utc.get(Calendar.MONTH))
-        set(Calendar.DAY_OF_MONTH, utc.get(Calendar.DAY_OF_MONTH))
-        set(Calendar.HOUR_OF_DAY, 23)
-        set(Calendar.MINUTE, 59)
-        set(Calendar.SECOND, 59)
-        set(Calendar.MILLISECOND, 999)
-    }.timeInMillis
 }
