@@ -2,11 +2,14 @@ package com.nebulousprime26.mileage_tracker.update
 
 import android.app.Application
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -49,8 +52,13 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state = _state.asStateFlow()
+
+    private val _startupUpdate = MutableStateFlow<UpdateRelease?>(null)
+    val startupUpdate = _startupUpdate.asStateFlow()
     
     private var operation: Job? = null
+    private var startupCheck: Job? = null
+    private var startupCheckAttempted = false
 
     init {
         viewModelScope.launch {
@@ -59,8 +67,42 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    fun checkForUpdateOnStartup() {
+        if (startupCheckAttempted) return
+        startupCheckAttempted = true
+        if (_state.value != UpdateState.Idle || operation?.isActive == true) return
+
+        startupCheck = viewModelScope.launch {
+            try {
+                val connectivity = getApplication<Application>()
+                    .getSystemService(ConnectivityManager::class.java)
+                val capabilities = connectivity.getNetworkCapabilities(
+                    connectivity.activeNetwork
+                )
+                if (!capabilities.hasWifiInternet()) return@launch
+
+                val release = repository.checkForUpdate()
+                ensureActive()
+                if (release != null) {
+                    _state.value = UpdateState.Available(release)
+                    _startupUpdate.value = release
+                }
+            } catch (e: IOException) {
+                Log.w(TAG, "Automatic update check failed", e)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Automatic update check was not permitted", e)
+            }
+        }
+    }
+
+    fun dismissStartupUpdate() {
+        _startupUpdate.value = null
+    }
     
     fun checkForUpdate() {
+        startupCheck?.cancel()
+        dismissStartupUpdate()
         runOperation(
             initial = UpdateState.Checking,
             onCancelled = UpdateState.Idle,
@@ -73,6 +115,13 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                 UpdateState.Available(release)
             }
         }
+
+        internal fun NetworkCapabilities?.hasWifiInternet(): Boolean =
+            this != null &&
+                hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+                !hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
+                hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
     
     fun download() {

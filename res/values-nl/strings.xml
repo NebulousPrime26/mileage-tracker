@@ -137,6 +137,8 @@
     <string name="update_checking">Controleren op updates…</string>
     <string name="update_up_to_date">Je gebruikt de nieuwste stabiele versie.</string>
     <string name="update_available">Versie %1$s is beschikbaar.</string>
+    <string name="update_view">App-updates openen</string>
+    <string name="update_later">Later</string>
     <string name="update_download">Update downloaden</string>
     <string name="update_downloading">Update downloaden en controleren: %1$d%%</string>
     <string name="update_ready">Versie %1$s is klaar om te installeren.</string>

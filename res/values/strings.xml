@@ -137,6 +137,8 @@
     <string name="update_checking">Checking for updates…</string>
     <string name="update_up_to_date">You are using the latest stable version.</string>
     <string name="update_available">Version %1$s is available.</string>
+    <string name="update_view">Open App updates</string>
+    <string name="update_later">Later</string>
     <string name="update_download">Download update</string>
     <string name="update_downloading">Downloading and verifying update: %1$d%%</string>
     <string name="update_ready">Version %1$s is ready to install.</string>

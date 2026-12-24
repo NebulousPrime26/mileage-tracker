@@ -22,6 +22,13 @@ This project was written entirely with AI assistance for prototyping and the ini
 
 ## Updating the app
 
+On startup, Mileage checks once per app session for a newer stable release when
+the active network has validated Wi-Fi internet access (not cellular). A
+dismissible dialog offers to open App updates if a newer version is available.
+There is no message when offline, already up to date, or the automatic check
+fails. Rotating the device or returning from installation settings does not
+repeat the startup check.
+
 In **Settings → App updates**, tap **Check for updates**, then **Download update**.
 Downloads can be cancelled. After verification, tap **Install update**. On the first
 update, allow Mileage to install apps in Android settings, then return to Mileage
@@ -33,7 +40,9 @@ Only stable GitHub releases are offered. Each release must include
 workflow. Android enforces that the update uses the same signing identity as the
 installed app; an incompatible signature or a cancelled installation is reported
 as an update failure. Existing trips and settings are preserved by an in-place
-update. No background checks or unattended installations are performed.
+update. No scheduled background checks, automatic downloads, or unattended
+installations are performed. Manual checks remain available in Settings and
+report errors there.
 
 ## Tech stack
 
