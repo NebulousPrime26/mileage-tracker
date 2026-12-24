@@ -24,7 +24,11 @@ import com.nebulousprime26.mileage_tracker.update.UpdateState
 import com.nebulousprime26.mileage_tracker.update.UpdateViewModel
 
 @Composable
-fun UpdateSettings(viewModel: UpdateViewModel = viewModel()) {
+fun UpdateSettings(
+    automaticUpdateChecks: Boolean,
+    onAutomaticUpdateChecksChange: (Boolean) -> Unit,
+    viewModel: UpdateViewModel = viewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -47,6 +51,12 @@ fun UpdateSettings(viewModel: UpdateViewModel = viewModel()) {
         Text(
             stringResource(R.string.update_title),
             style = MaterialTheme.typography.titleMedium,
+        )
+        toggleSetting(
+            title = stringResource(R.string.update_automatic_checks),
+            explanation = stringResource(R.string.update_automatic_checks_description),
+            checked = automaticUpdateChecks,
+            onToggle = onAutomaticUpdateChecksChange,
         )
         when (val current = state) {
             UpdateState.Idle, UpdateState.UpToDate, is UpdateState.Failed -> {

@@ -29,6 +29,10 @@ There is no message when offline, already up to date, or the automatic check
 fails. Rotating the device or returning from installation settings does not
 repeat the startup check.
 
+**Automatic update checks** in **Settings → App updates** is enabled by default.
+Turn it off to disable startup checks; the choice is saved for future launches.
+Manual checks, downloads, and installation remain available.
+
 In **Settings → App updates**, tap **Check for updates**, then **Download update**.
 Downloads can be cancelled. After verification, tap **Install update**. On the first
 update, allow Mileage to install apps in Android settings, then return to Mileage

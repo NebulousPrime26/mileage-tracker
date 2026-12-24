@@ -7,11 +7,13 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.nebulousprime26.mileage_tracker.settings.data.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -49,6 +51,7 @@ sealed interface UpdateState {
 class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = UpdateRepository(app)
     private val installer = UpdateInstaller(app)
+    private val settings = SettingsRepository(app)
     
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state = _state.asStateFlow()
@@ -61,6 +64,18 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     private var startupCheckAttempted = false
 
     init {
+        viewModelScope.launch {
+            try {
+                settings.automaticUpdateChecks.collect { enabled ->
+                    if (!enabled) {
+                        startupCheck?.cancel()
+                        dismissStartupUpdate()
+                    }
+                }
+            } catch (e: IOException) {
+                Log.w(TAG, "Could not observe automatic update preference", e)
+            }
+        }
         viewModelScope.launch {
             UpdateInstaller.status.collect { status ->
                 if (status != null) onInstallationStatus(status)
@@ -75,6 +90,8 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
 
         startupCheck = viewModelScope.launch {
             try {
+                if (!settings.automaticUpdateChecks.first()) return@launch
+
                 val connectivity = getApplication<Application>()
                     .getSystemService(ConnectivityManager::class.java)
                 val capabilities = connectivity.getNetworkCapabilities(

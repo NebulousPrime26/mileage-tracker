@@ -132,6 +132,8 @@
 
     <!-- App updates -->
     <string name="update_title">App updates</string>
+    <string name="update_automatic_checks">Automatic update checks</string>
+    <string name="update_automatic_checks_description">Check for updates over Wi-Fi when opening the app. Manual updates remain available when turned off.</string>
     <string name="update_description">Check GitHub for the latest stable release. Updates are only downloaded and installed when you choose.</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
