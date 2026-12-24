@@ -50,9 +50,14 @@ report errors there.
 
 ## Code layout
 
+Application startup, navigation, and theme code live in [src/app](src/app/).
+Screens and supporting code are grouped by capability under [src/feature](src/feature/),
+including trips, statistics, settings, backup, changelog, and updates.
+
 Shared database code and migrations live in [src/data/database](src/data/database/).
 Shared preferences and their models live in [src/data/preferences](src/data/preferences/).
-Their tests mirror these packages under [tests/data](tests/data/).
+Tests mirror the source packages under [tests/data](tests/data/) and
+[tests/feature](tests/feature/).
 
 Historical Room schemas remain in [schemas](schemas/). The
 `com.nebulousprime26.mileage_tracker.data.database.MileageDatabase` history uses
