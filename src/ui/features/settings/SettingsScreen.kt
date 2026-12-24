@@ -150,6 +150,8 @@ fun SettingsScreen(
             )
 
             HorizontalDivider()
+
+            UpdateSettings()
         }
     }
 }

@@ -2,7 +2,6 @@ package com.nebulousprime26.mileage_tracker.update
 
 import android.app.Application
 import android.content.Intent
-import android.content.IntentSender
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -52,6 +51,14 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     val state = _state.asStateFlow()
     
     private var operation: Job? = null
+
+    init {
+        viewModelScope.launch {
+            UpdateInstaller.status.collect { status ->
+                if (status != null) onInstallationStatus(status)
+            }
+        }
+    }
     
     fun checkForUpdate() {
         runOperation(
@@ -96,13 +103,14 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     
     fun installPermissionIntent(): Intent = installer.permissionIntent()
     
-    fun install(statusReceiver: IntentSender) {
+    fun install() {
         val update = when (val current = _state.value) {
             is UpdateState.Ready -> current.update
             is UpdateState.InstallPermissionRequired -> current.update
             else -> error("A downloaded update is required before installation")
         }
         
+        UpdateInstaller.publishStatus(null)
         runOperation(
             initial = UpdateState.Installing,
             onCancelled = UpdateState.Ready(update),
@@ -110,13 +118,25 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             if (!installer.canInstallPackages()) {
                 _state.value = UpdateState.InstallPermissionRequired(update)
             } else {
-                installer.install(update.apk, statusReceiver)
+                installer.install(update.apk, installer.statusReceiver())
             }
         }
     }
-    
-    fun onInstallationResult(result: Intent) {
-        _state.value = when (val status = UpdateInstaller.readStatus(result)) {
+
+    fun onInstallPermissionResult() {
+        if (_state.value is UpdateState.InstallPermissionRequired &&
+            installer.canInstallPackages()
+        ) {
+            install()
+        }
+    }
+
+    fun onExternalActionFailed(error: RuntimeException) {
+        reportFailure(error)
+    }
+
+    private fun onInstallationStatus(status: InstallationStatus) {
+        _state.value = when (status) {
             is InstallationStatus.ConfirmationRequired ->
                 UpdateState.ConfirmationRequired(status.intent)
                 

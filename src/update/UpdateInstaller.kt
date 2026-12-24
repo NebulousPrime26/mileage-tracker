@@ -1,5 +1,6 @@
 package com.nebulousprime26.mileage_tracker.update
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
@@ -11,6 +12,8 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -33,6 +36,21 @@ class UpdateInstaller(context: Context) {
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
             Uri.parse("package:${app.packageName}"),
         )
+
+    fun statusReceiver(): IntentSender =
+        PendingIntent.getBroadcast(
+            app,
+            0,
+            Intent(app, UpdateInstallReceiver::class.java).apply {
+                action = "${app.packageName}.UPDATE_INSTALL_STATUS"
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.FLAG_MUTABLE
+                } else {
+                    0
+                },
+        ).intentSender
     
     suspend fun install(
         apk: File,
@@ -83,7 +101,11 @@ class UpdateInstaller(context: Context) {
                 committed = true
             }
         } finally {
-            if (!committed) {
+            if (committed) {
+                if (!apk.delete()) {
+                    Log.w(TAG, "Could not remove APK copied to installation session")
+                }
+            } else {
                 try {
                     installer.abandonSession(sessionId)
                 } catch (e: IllegalStateException) {
@@ -97,6 +119,13 @@ class UpdateInstaller(context: Context) {
     
     companion object {
         private const val TAG = "UpdateInstaller"
+
+        private val _status = MutableStateFlow<InstallationStatus?>(null)
+        internal val status = _status.asStateFlow()
+
+        internal fun publishStatus(status: InstallationStatus?) {
+            _status.value = status
+        }
         
         fun readStatus(result: Intent): InstallationStatus {
             val status = result.getIntExtra(
