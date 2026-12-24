@@ -29,6 +29,7 @@ can wrap. Landing and filter content scroll vertically; statistics tables
 scroll horizontally when the measured labels and values need more space.
 Charts reserve space for measured axis labels and omit crowded month labels.
 Position preferences retain their item order when stacked.
+Trip entry retains its original layout.
 
 For UI changes, check English and Dutch at 320, 360 and 411 dp widths with
 font scales 1.0, 1.3 and 2.0, in portrait and landscape. Check that every action
