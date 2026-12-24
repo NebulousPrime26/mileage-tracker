@@ -1,13 +1,14 @@
 package com.nebulousprime26.mileage_tracker.feature.landing
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -20,12 +21,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogContent
 
 @Composable
@@ -74,11 +77,10 @@ fun LandingScreen(
                         .fillMaxSize()
                         .padding(16.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
                         Text(
                             text = stringResource(R.string.changelog_title),
                             style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.weight(1f),
                         )
                         TextButton(onClick = viewModel::closeFullChangelog) {
                             Text(stringResource(R.string.changelog_close))
@@ -97,10 +99,12 @@ fun LandingScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
                     .padding(24.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -128,32 +132,28 @@ fun LandingScreen(
                     Text(stringResource(R.string.landing_settings))
                 }
 
-                Row(
+                AdaptiveRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedButton(
                         onClick = onImport,
                         enabled = !busy,
-                        modifier = Modifier.weight(1f),
                     ) {
-                        Text(stringResource(R.string.landing_import))
+                        Text(stringResource(R.string.landing_import), textAlign = TextAlign.Center)
                     }
                     OutlinedButton(
                         onClick = onExport,
                         enabled = !busy,
-                        modifier = Modifier.weight(1f),
                     ) {
-                        Text(stringResource(R.string.landing_export))
+                        Text(stringResource(R.string.landing_export), textAlign = TextAlign.Center)
                     }
                     OutlinedButton(
                         onClick = onShare,
                         enabled = !busy,
-                        modifier = Modifier.weight(1f),
                     ) {
-                        Text(stringResource(R.string.landing_share))
+                        Text(stringResource(R.string.landing_share), textAlign = TextAlign.Center)
                     }
                 }
 
@@ -165,16 +165,14 @@ fun LandingScreen(
                 ) {
                     Text(stringResource(R.string.changelog_button))
                 }
+                Text(
+                    text = stringResource(R.string.version_format, versionName),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 24.dp),
+                )
             }
-
-            Text(
-                text = stringResource(R.string.version_format, versionName),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 24.dp),
-            )
         }
     }
 

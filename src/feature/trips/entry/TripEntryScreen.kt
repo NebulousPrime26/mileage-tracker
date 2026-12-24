@@ -3,11 +3,9 @@ package com.nebulousprime26.mileage_tracker.feature.trips.entry
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -34,11 +32,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.text.DecimalFormat
 import java.text.SimpleDateFormat
@@ -46,6 +45,7 @@ import java.util.Date
 import java.util.Locale
 
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 
 private val mileageFormatter = DecimalFormat("#,##0.##")
@@ -314,7 +314,8 @@ fun TripEntryScreen(
                 stringResource(
                     if (existingTrip?.isDraft == true) R.string.entry_update_draft
                     else R.string.entry_save_draft
-                )
+                ),
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -348,7 +349,8 @@ fun TripEntryScreen(
                         existingTrip.isDraft -> R.string.entry_complete_trip
                         else -> R.string.entry_save_changes
                     }
-                )
+                ),
+                textAlign = TextAlign.Center,
             )
         }
     }
@@ -371,35 +373,37 @@ fun TripEntryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            HorizontalFieldGroup {
-                OutlinedTextField(
-                    value = licensePlate,
-                    onValueChange = { licensePlate = it.uppercase(Locale.ROOT) },
-                    label = { Text(stringResource(R.string.entry_license_plate)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Characters,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(8.dp))
-                FilterChip(
-                    selected = isPrivate,
-                    onClick = { isPrivate = !isPrivate },
-                    label = { Text(stringResource(R.string.entry_private)) },
-                    leadingIcon = if (isPrivate) {
-                        {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                            )
-                        }
-                    } else null,
-                )
+            VerticalFieldGroup(modifier = Modifier.fillMaxWidth()) {
+                AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
+                    OutlinedTextField(
+                        value = licensePlate,
+                        onValueChange = { licensePlate = it.uppercase(Locale.ROOT) },
+                        label = { Text(stringResource(R.string.entry_license_plate)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Characters,
+                        ),
+                        modifier = Modifier.width(180.dp * LocalDensity.current.fontScale),
+                    )
+                    FilterChip(
+                        selected = isPrivate,
+                        onClick = { isPrivate = !isPrivate },
+                        label = { Text(stringResource(R.string.entry_private)) },
+                        leadingIcon = if (isPrivate) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                )
+                            }
+                        } else null,
+                    )
+                }
             }
 
             HorizontalFieldGroup {
@@ -408,15 +412,12 @@ fun TripEntryScreen(
                     value = startDateMillis,
                     onValueChange = { startDateMillis = it },
                     compact = true,
-                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(8.dp))
                 DateTimePickerField(
                     label = stringResource(R.string.entry_end),
                     value = endDateMillis,
                     onValueChange = { endDateMillis = it },
                     compact = true,
-                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -424,16 +425,16 @@ fun TripEntryScreen(
                 SectionError(dateOrderError)
             }
 
-            Row(
+            AdaptiveRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                minItemWidth = 180.dp,
             ) {
                 if (postalFirst) {
-                    postalGroup(Modifier.weight(1f))
-                    mileageGroup(Modifier.weight(1f))
+                    postalGroup(Modifier)
+                    mileageGroup(Modifier)
                 } else {
-                    mileageGroup(Modifier.weight(1f))
-                    postalGroup(Modifier.weight(1f))
+                    mileageGroup(Modifier)
+                    postalGroup(Modifier)
                 }
             }
 
@@ -473,18 +474,17 @@ fun TripEntryScreen(
                 )
             }
 
-            Row(
+            AdaptiveRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (draftLeft) {
-                    draftButton(Modifier.weight(1f))
-                    saveButton(Modifier.weight(1f))
+                    draftButton(Modifier)
+                    saveButton(Modifier)
                 } else {
-                    saveButton(Modifier.weight(1f))
-                    draftButton(Modifier.weight(1f))
+                    saveButton(Modifier)
+                    draftButton(Modifier)
                 }
             }
 
@@ -500,18 +500,18 @@ fun TripEntryScreen(
 
 @Composable
 private fun HorizontalFieldGroup(
-    content: @Composable RowScope.() -> Unit,
+    content: @Composable () -> Unit,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
+        AdaptiveRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            minItemWidth = 180.dp,
             content = content,
         )
     }

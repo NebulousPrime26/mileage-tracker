@@ -56,7 +56,7 @@ internal fun DateTimePickerField(
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
-            singleLine = true,
+            singleLine = false,
             modifier = Modifier.fillMaxWidth(),
         )
         Box(

@@ -5,7 +5,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,6 +43,7 @@ import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.time.endOfDayLocal
 import com.nebulousprime26.mileage_tracker.core.time.startOfDayLocal
 import com.nebulousprime26.mileage_tracker.core.time.toUtcDateMillis
+import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.feature.stats.model.StatsMetric
 
 private val PrivateLight = Color(0xFF1976D2)
@@ -51,7 +53,7 @@ private val BusinessDark = Color(0xFFFFB74D)
 private val TotalLight = Color(0xFF424242)
 private val TotalDark = Color(0xFFE0E0E0)
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun StatsScreen(
     viewModel: StatsViewModel,
@@ -102,7 +104,10 @@ fun StatsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 FilterChip(
                     selected = metric == StatsMetric.MILEAGE,
                     onClick = { metric = StatsMetric.MILEAGE },
@@ -120,20 +125,18 @@ fun StatsScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            AdaptiveRow(
+                modifier = Modifier.fillMaxWidth(),
+                minItemWidth = 180.dp,
             ) {
                 FilterDateField(
                     label = stringResource(R.string.filter_from),
                     millis = filterStart,
-                    modifier = Modifier.weight(1f),
                     onClick = { showStartPicker = true },
                 )
                 FilterDateField(
                     label = stringResource(R.string.filter_to),
                     millis = filterEnd,
-                    modifier = Modifier.weight(1f),
                     onClick = { showEndPicker = true },
                 )
             }
@@ -195,24 +198,23 @@ fun StatsScreen(
                 totalColor = totalColor,
             )
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    LegendItem(
-                        stringResource(R.string.stats_legend_private),
-                        privateColor,
-                    )
-                    LegendItem(
-                        stringResource(R.string.stats_legend_business),
-                        businessColor,
-                    )
-                    LegendItem(
-                        stringResource(R.string.stats_legend_total),
-                        totalColor,
-                    )
-                }
+                LegendItem(
+                    stringResource(R.string.stats_legend_private),
+                    privateColor,
+                )
+                LegendItem(
+                    stringResource(R.string.stats_legend_business),
+                    businessColor,
+                )
+                LegendItem(
+                    stringResource(R.string.stats_legend_total),
+                    totalColor,
+                )
             }
 
             HorizontalDivider()
@@ -302,7 +304,7 @@ private fun FilterDateField(
             readOnly = true,
             label = { Text(label) },
             placeholder = { Text(stringResource(R.string.filter_any)) },
-            singleLine = true,
+            singleLine = false,
             modifier = Modifier.fillMaxWidth(),
         )
         Box(

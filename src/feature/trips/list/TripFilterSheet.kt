@@ -12,16 +12,20 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
@@ -35,7 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -52,6 +55,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,6 +66,8 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
+import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
 import com.nebulousprime26.mileage_tracker.core.time.endOfDayLocal
 import com.nebulousprime26.mileage_tracker.core.time.startOfDayLocal
 import com.nebulousprime26.mileage_tracker.core.time.toUtcDateMillis
@@ -100,7 +106,7 @@ internal fun TripFilterFab(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun TripFilterSheet(
     visible: Boolean,
@@ -213,155 +219,153 @@ internal fun TripFilterSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .imePadding()
                     .navigationBarsPadding()
                     .padding(horizontal = 20.dp)
                     .padding(top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .width(32.dp)
-                        .height(4.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                .copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(2.dp),
-                        ),
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().height(24.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = stringResource(R.string.filter_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f),
+                    Box(
+                        modifier = Modifier
+                            .width(32.dp)
+                            .height(4.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    .copy(alpha = 0.4f),
+                                shape = RoundedCornerShape(2.dp),
+                            ),
                     )
-                    TextButton(
-                        onClick = { spec = TripFilterSpec() },
-                        enabled = spec.isActive,
-                    ) {
-                        Text(stringResource(R.string.filter_reset))
-                    }
                 }
 
-                FilterSection(label = stringResource(R.string.filter_section_dates)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DateField(
-                            label = stringResource(R.string.filter_from),
-                            millis = spec.startDateFrom,
-                            modifier = Modifier.weight(1f),
-                            onClick = { showStartDatePicker = true },
-                        )
-                        DateField(
-                            label = stringResource(R.string.filter_to),
-                            millis = spec.startDateTo,
-                            modifier = Modifier.weight(1f),
-                            onClick = { showEndDatePicker = true },
-                        )
-                    }
-                }
-
-                FilterSection(label = stringResource(R.string.filter_section_route)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CompactField(
-                            value = spec.startPostalContains,
-                            onValueChange = {
-                                spec = spec.copy(startPostalContains = it)
-                            },
-                            label = stringResource(R.string.filter_start_postal),
-                            modifier = Modifier.weight(1f),
-                        )
-                        CompactField(
-                            value = spec.endPostalContains,
-                            onValueChange = {
-                                spec = spec.copy(endPostalContains = it)
-                            },
-                            label = stringResource(R.string.filter_end_postal),
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                FilterSection(label = stringResource(R.string.filter_section_vehicle)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CompactField(
-                            value = spec.licensePlateContains,
-                            onValueChange = {
-                                spec = spec.copy(licensePlateContains = it)
-                            },
-                            label = stringResource(R.string.filter_plate),
-                            modifier = Modifier.weight(1.2f),
-                        )
-                        CompactNumberField(
-                            value = spec.minDistanceKm,
-                            onValueChange = { spec = spec.copy(minDistanceKm = it) },
-                            label = stringResource(R.string.filter_min_km),
-                            modifier = Modifier.weight(1f),
-                        )
-                        CompactNumberField(
-                            value = spec.maxDistanceKm,
-                            onValueChange = { spec = spec.copy(maxDistanceKm = it) },
-                            label = stringResource(R.string.filter_max_km),
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                FilterSection(label = stringResource(R.string.filter_section_category)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            CategoryChip(
-                                label = stringResource(R.string.filter_category_both),
-                                selected = spec.privateOnly == null,
-                            ) { spec = spec.copy(privateOnly = null) }
-                            CategoryChip(
-                                label = stringResource(R.string.filter_category_private),
-                                selected = spec.privateOnly == true,
-                            ) { spec = spec.copy(privateOnly = true) }
-                            CategoryChip(
-                                label = stringResource(R.string.filter_category_business),
-                                selected = spec.privateOnly == false,
-                            ) { spec = spec.copy(privateOnly = false) }
-                        }
-                        Text(
-                            text = stringResource(R.string.filter_hide_drafts),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Switch(
-                            checked = spec.hideDrafts,
-                            onCheckedChange = { spec = spec.copy(hideDrafts = it) },
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
-                    }
-                }
-
-                Row(
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
+                    AdaptiveRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        equalWidth = false,
                     ) {
-                        Text(stringResource(R.string.common_cancel))
+                        Text(
+                            text = stringResource(R.string.filter_title),
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        TextButton(
+                            onClick = { spec = TripFilterSpec() },
+                            enabled = spec.isActive,
+                        ) {
+                            Text(stringResource(R.string.filter_reset))
+                        }
                     }
-                    Button(
-                        onClick = { onApply(spec) },
-                        modifier = Modifier.weight(2f),
+
+                    FilterSection(label = stringResource(R.string.filter_section_dates)) {
+                        AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
+                            DateField(
+                                label = stringResource(R.string.filter_from),
+                                millis = spec.startDateFrom,
+                                onClick = { showStartDatePicker = true },
+                            )
+                            DateField(
+                                label = stringResource(R.string.filter_to),
+                                millis = spec.startDateTo,
+                                onClick = { showEndDatePicker = true },
+                            )
+                        }
+                    }
+
+                    FilterSection(label = stringResource(R.string.filter_section_route)) {
+                        AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
+                            CompactField(
+                                value = spec.startPostalContains,
+                                onValueChange = {
+                                    spec = spec.copy(startPostalContains = it)
+                                },
+                                label = stringResource(R.string.filter_start_postal),
+                            )
+                            CompactField(
+                                value = spec.endPostalContains,
+                                onValueChange = {
+                                    spec = spec.copy(endPostalContains = it)
+                                },
+                                label = stringResource(R.string.filter_end_postal),
+                            )
+                        }
+                    }
+
+                    FilterSection(label = stringResource(R.string.filter_section_vehicle)) {
+                        AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
+                            CompactField(
+                                value = spec.licensePlateContains,
+                                onValueChange = {
+                                    spec = spec.copy(licensePlateContains = it)
+                                },
+                                label = stringResource(R.string.filter_plate),
+                            )
+                            CompactNumberField(
+                                value = spec.minDistanceKm,
+                                onValueChange = { spec = spec.copy(minDistanceKm = it) },
+                                label = stringResource(R.string.filter_min_km),
+                            )
+                            CompactNumberField(
+                                value = spec.maxDistanceKm,
+                                onValueChange = { spec = spec.copy(maxDistanceKm = it) },
+                                label = stringResource(R.string.filter_max_km),
+                            )
+                        }
+                    }
+
+                    FilterSection(label = stringResource(R.string.filter_section_category)) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                CategoryChip(
+                                    label = stringResource(R.string.filter_category_both),
+                                    selected = spec.privateOnly == null,
+                                ) { spec = spec.copy(privateOnly = null) }
+                                CategoryChip(
+                                    label = stringResource(R.string.filter_category_private),
+                                    selected = spec.privateOnly == true,
+                                ) { spec = spec.copy(privateOnly = true) }
+                                CategoryChip(
+                                    label = stringResource(R.string.filter_category_business),
+                                    selected = spec.privateOnly == false,
+                                ) { spec = spec.copy(privateOnly = false) }
+                            }
+                            SettingToggle(
+                                title = stringResource(R.string.filter_hide_drafts),
+                                explanation = null,
+                                checked = spec.hideDrafts,
+                                onToggle = { spec = spec.copy(hideDrafts = it) },
+                            )
+                        }
+                    }
+
+                    AdaptiveRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        spacing = 12.dp,
                     ) {
-                        Text(stringResource(R.string.filter_apply))
+                        OutlinedButton(
+                            onClick = onDismiss,
+                        ) {
+                            Text(stringResource(R.string.common_cancel), textAlign = TextAlign.Center)
+                        }
+                        Button(
+                            onClick = { onApply(spec) },
+                        ) {
+                            Text(stringResource(R.string.filter_apply), textAlign = TextAlign.Center)
+                        }
                     }
                 }
             }
@@ -458,7 +462,7 @@ private fun DateField(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
-            singleLine = true,
+            singleLine = false,
             modifier = Modifier.fillMaxWidth(),
         )
         Box(

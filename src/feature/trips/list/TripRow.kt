@@ -6,14 +6,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.AlertDialog
@@ -32,10 +32,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 import java.text.DecimalFormat
 import java.text.SimpleDateFormat
@@ -101,6 +101,7 @@ internal fun DeleteConfirmDialog(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TripSummary(trip: Trip) {
     val dateRangeText = remember(trip.startDate, trip.endDate) {
@@ -112,31 +113,36 @@ private fun TripSummary(trip: Trip) {
     val hasPlate = trip.licensePlate.isNotBlank()
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
                 text = startText,
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.align(Alignment.CenterVertically),
             )
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .padding(horizontal = 6.dp)
+                    .align(Alignment.CenterVertically)
                     .size(16.dp),
             )
             Text(
                 text = endText,
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.align(Alignment.CenterVertically),
             )
             if (trip.isDraft) {
-                Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.trips_draft_badge),
                     style = MaterialTheme.typography.labelSmall.copy(
                         letterSpacing = 0.6.sp,
                     ),
                     color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.align(Alignment.CenterVertically),
                 )
             }
         }
@@ -165,6 +171,7 @@ private fun TripSummary(trip: Trip) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TripRow(
     trip: Trip,
@@ -218,47 +225,47 @@ internal fun TripRow(
                 }
             },
     ) {
-        Row(
+        AdaptiveRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            equalWidth = false,
         ) {
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     Text(
                         text = trip.startPostalCode.ifBlank { "—" },
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
-                            .padding(horizontal = 6.dp)
+                            .align(Alignment.CenterVertically)
                             .size(16.dp),
                     )
                     Text(
                         text = trip.endPostalCode.ifBlank { "—" },
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
                     if (trip.isDraft) {
-                        Spacer(Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.trips_draft_badge),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 letterSpacing = 0.6.sp,
                             ),
                             color = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.align(Alignment.CenterVertically),
                         )
                     }
-                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = stringResource(
                             R.string.trips_km_suffix,
@@ -267,7 +274,7 @@ internal fun TripRow(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
                 }
 
