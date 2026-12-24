@@ -1,40 +1,57 @@
-## [0.0.5] - TBD
+## [0.0.5] - 2026-12-24
+
+### Toegevoegd
+- Updates downloaden en installeren via Instellingen.
+- Updatecontrole bij het opstarten via wifi.
+- Automatische controle staat standaard aan en kan worden uitgezet.
 
 ### Opgelost
 - Typefouten in de engelse changelog.
+- Kortere changelogteksten voor betere leesbaarheid op telefoons.
+
+### Overig
+- Kotlin Toolchain: 0.13.0 naar 0.15.0.
+- activity-compose: 1.13.0 naar 1.13.1.
+- sqlcipher-android: 4.20.0 naar 4.22.0.
+- room-testing: 2.6.1 naar 2.8.5.
+- robolectric: 4.11.1 naar 4.18.1.
+- androidx.test:core: 1.5.0 naar 1.7.0.
+- junit 4.13.2 vervangen door junit-jupiter-api 6.1.3.
 
 ## [0.0.4] - 2026-11-29
 
 ### Toegevoegd
-- In-app changelog, toegankelijk vanaf het startscherm.
-- Volledige Nederlandse localisatie voor de changelog.
+- Changelog op het startscherm.
+- Nederlandse vertaling van de changelog.
 
 ### Gewijzigd
-- Een database-migratiepatroon geïmplementeerd voor veilige schema-upgrades.
-- Codebase gerefactord om features te modulariseren (voor toekomstige wijzigingen).
+- Veiligere database-upgrades.
+- Modulaire code voor toekomstige wijzigingen.
 
 ### Overig
-- "Kotlin Toolchain" compiler bijgewerkt van 0.12.2 naar 0.13.0.
-- "sqlcipher-android" dependency bijgewerkt van 4.19.1 naar 4.20.0.
-- "datastore-preferences" dependency bijgewerkt van 1.2.1 naar 1.3.0.
-- "lifecycle-viewmodel-compose" dependency bijgewerkt van 2.11.0 naar 2.11.1.
-- "lifecycle-runtime-compose" dependency bijgewerkt van 2.11.0 naar 2.11.1.
+- Kotlin Toolchain: 0.12.2 naar 0.13.0.
+- sqlcipher-android: 4.19.1 naar 4.20.0.
+- datastore-preferences: 1.2.1 naar 1.3.0.
+- lifecycle-viewmodel-compose: 2.11.0 naar 2.11.1.
+- lifecycle-runtime-compose: 2.11.0 naar 2.11.1.
 
 ## [0.0.3] - 2026-09-29
 
 ### Opgelost
-- Het automatisch invullen hersteld na het opslaan van een rit als concept.
+- Automatisch invullen na het opslaan van een concept.
 
 ## [0.0.2] - 2026-09-27
 
 ### Opgelost
-- Conceptritten niet zichtbaar in het rittenmenu.
+- Ontbrekende concepten in de rittenlijst.
 
 ## [0.0.1] - 2026-09-27
 
 ### Toegevoegd
-- Ritconcepten, privé- en zakelijke rittypen, en ritdetails inclusief datums, postcodes, kilometerstanden, kenteken en notities.
-- Automatisch standaardwaarden invullen op basis van de laatst voltooide rit, met de optie om een retourrit vooraf in te vullen.
-- Jaarlijkse statistieken en statistieken per datumbereik voor kilometers en reistijd, uitgesplitst naar privé- en zakelijk gebruik.
+- Ritten bijhouden met concepten en privé- of zakelijke categorieën.
+- Datums, postcodes, kilometerstanden, kentekens en notities.
+- Automatisch invullen vanuit voltooide ritten, met optionele retourrit.
+- Kilometer- en reistijdstatistieken per jaar of datumbereik.
+- Aparte statistieken voor privé- en zakelijke ritten.
 - Instellingen voor thema, lay-out en automatisch invullen.
-- Versleutelde lokale opslag van ritten met SQLCipher en sleutelbeheer via Android Keystore.
+- SQLCipher-versleutelde opslag met sleutelbeheer via Android Keystore.

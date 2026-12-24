@@ -1,18 +1,28 @@
 # Changelog
 
-## [0.0.5] - TBD
+## [0.0.5] - 2026-12-24
 
 ### Added
 - Tests.
+- In-app updates from Settings, including release notes, verified downloads, download cancellation, and Android installation confirmation.
+- Automatic update checks on startup over Wi-Fi, with a dismissible prompt when a newer stable release is available.
+- An enabled-by-default setting to turn automatic update checks on or off while keeping manual updates available.
 
 ### Fixed
 - Typos in the English changelog.
+- Shortened English and Dutch in-app changelog entries, including past releases, for better readability on phones.
 
 ### Removed
 - Debug APK build when performing a PR.
 
 ### Other
-- Bump "junit" from junit-4 to junit-5.
+- Bump "Kotlin Toolchain" compiler from 0.13.0 to 0.15.0.
+- Bump "activity-compose" dependency from 1.13.0 to 1.13.1.
+- Bump "sqlcipher-android" dependency from 4.20.0 to 4.22.0.
+- Bump "room-testing" dependency from 2.6.1 to 2.8.5.
+- Bump "robolectric" dependency from 4.11.1 to 4.18.1.
+- Bump "androidx.test:core" dependency from 1.5.0 to 1.7.0.
+- Replace "junit" dependency 4.13.2 with "junit-jupiter-api" 6.1.3.
 
 ## [0.0.4] - 2026-11-29
 
