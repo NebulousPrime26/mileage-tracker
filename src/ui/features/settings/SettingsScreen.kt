@@ -67,6 +67,10 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            UpdateSettings()
+
+            HorizontalDivider()
+
             // ── Appearance ───────────────────────────────────────────
             Text(
                 text = stringResource(R.string.settings_section_appearance),
@@ -149,9 +153,6 @@ fun SettingsScreen(
                 onToggle = { viewModel.setAllowSpacesInPostal(it) },
             )
 
-            HorizontalDivider()
-
-            UpdateSettings()
         }
     }
 }
