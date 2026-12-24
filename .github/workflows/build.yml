@@ -133,7 +133,7 @@ jobs:
           PACKAGE_INFO=$(printf '%s\n' "$BADGING" | grep '^package:')
 
           APPLICATION_ID=$(printf '%s\n' "$PACKAGE_INFO" \
-            | sed -n "s/.*name='\([^']*\)'.*/\1/p")
+            | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
           VERSION=$(printf '%s\n' "$PACKAGE_INFO" \
             | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
           VERSION_CODE=$(printf '%s\n' "$PACKAGE_INFO" \
