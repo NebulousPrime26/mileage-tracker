@@ -130,6 +130,28 @@
     <string name="settings_auto_fill_end_time_desc">Stel bij een nieuwe rit de eindtijd in op nu zodra de eindstand is ingevuld.</string>
     <string name="settings_allow_spaces">Spaties in postcodes toestaan</string>
 
+    <!-- App updates -->
+    <string name="update_title">App-updates</string>
+    <string name="update_automatic_checks">Automatisch controleren op updates</string>
+    <string name="update_automatic_checks_description">Controleer via wifi op updates bij het openen van de app. Handmatig bijwerken blijft mogelijk als dit is uitgeschakeld.</string>
+    <string name="update_check">Controleren op updates</string>
+    <string name="update_checking">Controleren op updates…</string>
+    <string name="update_up_to_date">Je gebruikt de nieuwste stabiele versie.</string>
+    <string name="update_available">Versie %1$s is beschikbaar.</string>
+    <string name="update_view">App-updates openen</string>
+    <string name="update_later">Later</string>
+    <string name="update_download">Update downloaden</string>
+    <string name="update_downloading">Update downloaden en controleren: %1$d%%</string>
+    <string name="update_ready">Versie %1$s is klaar om te installeren.</string>
+    <string name="update_install">Update installeren</string>
+    <string name="update_permission_required">Sta Mileage toe om apps te installeren in de Android-instellingen en keer daarna hier terug. Je moet de update nog bevestigen.</string>
+    <string name="update_allow_installation">Installatie toestaan</string>
+    <string name="update_installing">Installatie voorbereiden…</string>
+    <string name="update_confirm_description">Bevestig de update in het Android-installatiescherm. Ga hieronder verder als dit niet is geopend.</string>
+    <string name="update_confirm">Doorgaan met installeren</string>
+    <string name="update_installed">Update geïnstalleerd. Open Mileage opnieuw om de nieuwe versie te gebruiken.</string>
+    <string name="update_failed">Update mislukt: %1$s</string>
+
     <!-- Backup dialogs -->
     <string name="export_key_title">Bewaar je versleutelingssleutel</string>
     <string name="export_key_warning">Deze sleutel wordt niet meer getoond. Schrijf hem op om de back-up later te kunnen importeren.</string>

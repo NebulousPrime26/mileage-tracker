@@ -130,6 +130,28 @@
     <string name="settings_auto_fill_end_time_desc">When adding a trip, set the end time to now as soon as the end mileage is entered.</string>
     <string name="settings_allow_spaces">Allow spaces in postal codes</string>
 
+    <!-- App updates -->
+    <string name="update_title">App updates</string>
+    <string name="update_automatic_checks">Automatic update checks</string>
+    <string name="update_automatic_checks_description">Check for updates over Wi-Fi when opening the app. Manual updates remain available when turned off.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You are using the latest stable version.</string>
+    <string name="update_available">Version %1$s is available.</string>
+    <string name="update_view">Open App updates</string>
+    <string name="update_later">Later</string>
+    <string name="update_download">Download update</string>
+    <string name="update_downloading">Downloading and verifying update: %1$d%%</string>
+    <string name="update_ready">Version %1$s is ready to install.</string>
+    <string name="update_install">Install update</string>
+    <string name="update_permission_required">Allow Mileage to install apps in Android settings, then return here. You will still be asked to confirm the update.</string>
+    <string name="update_allow_installation">Allow installation</string>
+    <string name="update_installing">Preparing installation…</string>
+    <string name="update_confirm_description">Confirm the update in the Android installer. If it did not open, continue below.</string>
+    <string name="update_confirm">Continue installation</string>
+    <string name="update_installed">Update installed. Reopen Mileage to use the new version.</string>
+    <string name="update_failed">Update failed: %1$s</string>
+
     <!-- Backup dialogs -->
     <string name="export_key_title">Save your encryption key</string>
     <string name="export_key_warning">This key won\'t be shown again. Write it down to import this backup later.</string>

@@ -23,6 +23,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     val roundTripAssumption = repo.roundTripAssumption.asState(true)
     val autoFillEndTime = repo.autoFillEndTime.asState(true)
     val allowSpacesInPostal = repo.allowSpacesInPostal.asState(false)
+    val automaticUpdateChecks = repo.automaticUpdateChecks.asState(true)
 
     fun setFabOnRight(v: Boolean) { viewModelScope.launch { repo.setFabOnRight(v) } }
     fun setTheme(v: Theme) { viewModelScope.launch { repo.setTheme(v) } }
@@ -32,6 +33,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun setRoundTripAssumption(v: Boolean) { viewModelScope.launch { repo.setRoundTripAssumption(v) } }
     fun setAutoFillEndTime(v: Boolean) { viewModelScope.launch { repo.setAutoFillEndTime(v) } }
     fun setAllowSpacesInPostal(v: Boolean) { viewModelScope.launch { repo.setAllowSpacesInPostal(v) } }
+    fun setAutomaticUpdateChecks(v: Boolean) {
+        viewModelScope.launch { repo.setAutomaticUpdateChecks(v) }
+    }
 
     private fun <T> Flow<T>.asState(default: T): StateFlow<T> =
         stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), default)

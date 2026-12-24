@@ -46,6 +46,7 @@ fun SettingsScreen(
     val roundTripAssumption by viewModel.roundTripAssumption.collectAsStateWithLifecycle()
     val autoFillEndTime by viewModel.autoFillEndTime.collectAsStateWithLifecycle()
     val allowSpacesInPostal by viewModel.allowSpacesInPostal.collectAsStateWithLifecycle()
+    val automaticUpdateChecks by viewModel.automaticUpdateChecks.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -67,6 +68,13 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            UpdateSettings(
+                automaticUpdateChecks = automaticUpdateChecks,
+                onAutomaticUpdateChecksChange = viewModel::setAutomaticUpdateChecks,
+            )
+
+            HorizontalDivider()
+
             // ── Appearance ───────────────────────────────────────────
             Text(
                 text = stringResource(R.string.settings_section_appearance),
@@ -149,7 +157,6 @@ fun SettingsScreen(
                 onToggle = { viewModel.setAllowSpacesInPostal(it) },
             )
 
-            HorizontalDivider()
         }
     }
 }
@@ -207,7 +214,7 @@ private fun positionSetting(
 }
 
 @Composable
-private fun toggleSetting(
+internal fun toggleSetting(
     title: String,
     explanation: String?,
     checked: Boolean,
