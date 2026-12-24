@@ -56,6 +56,10 @@ Screens and supporting code are grouped by capability under [src/feature](src/fe
 including trips, statistics, settings, backup, changelog, and updates.
 Shared presentation components live in [src/core/ui](src/core/ui/).
 
+Backup state and actions belong to [BackupViewModel](src/feature/backup/BackupViewModel.kt).
+The [landing route](src/feature/landing/LandingRoute.kt) wires file picking,
+CSV sharing, and backup dialogs; the landing ViewModel handles changelog state.
+
 Shared database code and migrations live in [src/data/database](src/data/database/).
 Shared preferences and their models live in [src/data/preferences](src/data/preferences/).
 Tests mirror the source packages under [tests/data](tests/data/) and

@@ -10,7 +10,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Result of [Encryption.encrypt]. Holds the one-time key that the user
+ * Result of [BackupEncryption.encrypt]. Holds the one-time key that the user
  * must save in order to restore the backup later.
  *
  * Note: because [key] and [blob] are `ByteArray`s, this data class
@@ -26,7 +26,7 @@ data class EncryptedBackup(
     fun wipeKey() = key.fill(0)
 }
 
-object Encryption {
+object BackupEncryption {
 
     private const val KEY_SIZE_BYTES = 32          // 256 bits
     private const val IV_SIZE_BYTES = 12

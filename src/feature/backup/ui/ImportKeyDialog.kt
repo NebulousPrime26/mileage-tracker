@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.feature.backup.data.Encryption
+import com.nebulousprime26.mileage_tracker.feature.backup.data.BackupEncryption
 
 @Composable
 fun ImportKeyDialog(
@@ -25,7 +25,7 @@ fun ImportKeyDialog(
     onDismiss: () -> Unit,
 ) {
     var keyInput by remember { mutableStateOf("") }
-    val isValid = Encryption.parseKey(keyInput) != null
+    val isValid = BackupEncryption.parseKey(keyInput) != null
 
     AlertDialog(
         onDismissRequest = onDismiss,

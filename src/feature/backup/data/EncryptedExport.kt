@@ -13,7 +13,7 @@ private const val JSON_FORMAT_VERSION = 1
 suspend fun exportDb(context: Context): EncryptedBackup {
     val serialisedTrips = serialiseTrips(context)
 
-    return Encryption.encrypt(serialisedTrips)
+    return BackupEncryption.encrypt(serialisedTrips)
 }
 
 private suspend fun serialiseTrips(context: Context): ByteArray {
