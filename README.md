@@ -48,6 +48,39 @@ update. No scheduled background checks, automatic downloads, or unattended
 installations are performed. Manual checks remain available in Settings and
 report errors there.
 
+## Code layout
+
+Application startup, navigation, and theme code live in [src/app](src/app/).
+The activity delegates app composition to [MileageApp](src/app/MileageApp.kt).
+Screens and supporting code are grouped by capability under [src/feature](src/feature/),
+including trips, statistics, settings, backup, changelog, and updates.
+Shared presentation components live in [src/core/ui](src/core/ui/).
+
+Backup state and actions belong to [BackupViewModel](src/feature/backup/BackupViewModel.kt).
+The [landing route](src/feature/landing/LandingRoute.kt) wires file picking,
+CSV sharing, and backup dialogs; the landing ViewModel handles changelog state.
+
+Trip lists separate [row rendering](src/feature/trips/list/TripRow.kt),
+[filter logic](src/feature/trips/list/TripFilter.kt), and
+[filter UI](src/feature/trips/list/TripFilterSheet.kt).
+Entry's [date/time field](src/feature/trips/entry/DateTimePickerField.kt) is separate
+from form state and save validation.
+
+Statistics separate [calculations](src/feature/stats/StatsCalculator.kt),
+[charts](src/feature/stats/MonthlyLineChart.kt), and
+[tables](src/feature/stats/StatsTable.kt).
+Trip and statistics filters share [date-picker conversions](src/core/time/DatePickerConversions.kt).
+
+Shared database code and migrations live in [src/data/database](src/data/database/).
+Shared preferences and their models live in [src/data/preferences](src/data/preferences/).
+Tests mirror the source packages under [tests/data](tests/data/) and
+[tests/feature](tests/feature/).
+
+Historical Room schemas remain in [schemas](schemas/). The
+`com.nebulousprime26.mileage_tracker.data.database.MileageDatabase` history uses
+the original version 1 with `privateUse` and version 2 with `isPrivate`, matching
+the existing migration. Older schema directories are retained unchanged.
+
 ## Tests
 
 Ordinary unit tests use the JUnit Jupiter API and engine (JUnit 5).

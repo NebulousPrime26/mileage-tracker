@@ -1,0 +1,48 @@
+package com.nebulousprime26.mileage_tracker.feature.trips.entry
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+import com.nebulousprime26.mileage_tracker.data.database.Trip
+import com.nebulousprime26.mileage_tracker.feature.trips.TripsViewModel
+
+@Composable
+fun TripEntryRoute(
+    existingTrip: Trip?,
+    postalFirst: Boolean,
+    draftLeft: Boolean,
+    roundTripAssumption: Boolean,
+    autoFillEndTime: Boolean,
+    allowSpacesInPostal: Boolean,
+    onDone: () -> Unit,
+    onCancel: () -> Unit,
+    tripsViewModel: TripsViewModel = viewModel(),
+) {
+    val trips by tripsViewModel.trips.collectAsStateWithLifecycle()
+    val maxEndMileage by tripsViewModel.maxEndMileage.collectAsStateWithLifecycle()
+    val lastEndPostalCode by tripsViewModel.lastEndPostalCode.collectAsStateWithLifecycle()
+    val lastStartPostalCode by tripsViewModel.lastStartPostalCode.collectAsStateWithLifecycle()
+    val lastLicensePlate by tripsViewModel.lastLicensePlate.collectAsStateWithLifecycle()
+
+    TripEntryScreen(
+        existingTrip = existingTrip,
+        existingTrips = trips,
+        defaultStartMileage = maxEndMileage,
+        defaultStartPostalCode = lastEndPostalCode,
+        // Return-leg prefill only when the user hasn't opted out.
+        defaultEndPostalCode = if (roundTripAssumption) lastStartPostalCode else null,
+        defaultLicensePlate = lastLicensePlate,
+        postalFirst = postalFirst,
+        draftLeft = draftLeft,
+        autoFillEndTime = autoFillEndTime,
+        allowSpacesInPostal = allowSpacesInPostal,
+        onSave = { trip ->
+            if (existingTrip == null) tripsViewModel.addTrip(trip)
+            else tripsViewModel.updateTrip(trip)
+            onDone()
+        },
+        onCancel = onCancel,
+    )
+}
