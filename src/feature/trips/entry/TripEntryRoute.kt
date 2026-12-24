@@ -6,28 +6,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import com.nebulousprime26.mileage_tracker.data.database.Trip
-import com.nebulousprime26.mileage_tracker.feature.settings.SettingsViewModel
 import com.nebulousprime26.mileage_tracker.feature.trips.TripsViewModel
 
 @Composable
 fun TripEntryRoute(
     existingTrip: Trip?,
+    postalFirst: Boolean,
+    draftLeft: Boolean,
+    roundTripAssumption: Boolean,
+    autoFillEndTime: Boolean,
+    allowSpacesInPostal: Boolean,
     onDone: () -> Unit,
     onCancel: () -> Unit,
     tripsViewModel: TripsViewModel = viewModel(),
-    settingsViewModel: SettingsViewModel = viewModel(),
 ) {
     val trips by tripsViewModel.trips.collectAsStateWithLifecycle()
     val maxEndMileage by tripsViewModel.maxEndMileage.collectAsStateWithLifecycle()
     val lastEndPostalCode by tripsViewModel.lastEndPostalCode.collectAsStateWithLifecycle()
     val lastStartPostalCode by tripsViewModel.lastStartPostalCode.collectAsStateWithLifecycle()
     val lastLicensePlate by tripsViewModel.lastLicensePlate.collectAsStateWithLifecycle()
-
-    val postalFirst by settingsViewModel.postalFirst.collectAsStateWithLifecycle()
-    val draftLeft by settingsViewModel.draftLeft.collectAsStateWithLifecycle()
-    val roundTripAssumption by settingsViewModel.roundTripAssumption.collectAsStateWithLifecycle()
-    val autoFillEndTime by settingsViewModel.autoFillEndTime.collectAsStateWithLifecycle()
-    val allowSpacesInPostal by settingsViewModel.allowSpacesInPostal.collectAsStateWithLifecycle()
 
     TripEntryScreen(
         existingTrip = existingTrip,

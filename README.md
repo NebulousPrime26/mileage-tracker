@@ -51,8 +51,10 @@ report errors there.
 ## Code layout
 
 Application startup, navigation, and theme code live in [src/app](src/app/).
+The activity delegates app composition to [MileageApp](src/app/MileageApp.kt).
 Screens and supporting code are grouped by capability under [src/feature](src/feature/),
 including trips, statistics, settings, backup, changelog, and updates.
+Shared presentation components live in [src/core/ui](src/core/ui/).
 
 Shared database code and migrations live in [src/data/database](src/data/database/).
 Shared preferences and their models live in [src/data/preferences](src/data/preferences/).

@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.feature.settings.toggleSetting
+import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
 
 @Composable
 fun UpdateSettings(
@@ -51,7 +51,7 @@ fun UpdateSettings(
             stringResource(R.string.update_title),
             style = MaterialTheme.typography.titleMedium,
         )
-        toggleSetting(
+        SettingToggle(
             title = stringResource(R.string.update_automatic_checks),
             explanation = stringResource(R.string.update_automatic_checks_description),
             checked = automaticUpdateChecks,

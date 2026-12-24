@@ -2,35 +2,26 @@ package com.nebulousprime26.mileage_tracker.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.data.preferences.AppLanguage
-import com.nebulousprime26.mileage_tracker.data.preferences.Theme
+import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
 import com.nebulousprime26.mileage_tracker.feature.update.UpdateSettings
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -137,196 +128,27 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.titleMedium,
             )
 
-            toggleSetting(
+            SettingToggle(
                 title = stringResource(R.string.settings_round_trips),
                 explanation = stringResource(R.string.settings_round_trips_desc),
                 checked = roundTripAssumption,
                 onToggle = { viewModel.setRoundTripAssumption(it) },
             )
 
-            toggleSetting(
+            SettingToggle(
                 title = stringResource(R.string.settings_auto_fill_end_time),
                 explanation = stringResource(R.string.settings_auto_fill_end_time_desc),
                 checked = autoFillEndTime,
                 onToggle = { viewModel.setAutoFillEndTime(it) },
             )
 
-            toggleSetting(
+            SettingToggle(
                 title = stringResource(R.string.settings_allow_spaces),
                 explanation = null,
                 checked = allowSpacesInPostal,
                 onToggle = { viewModel.setAllowSpacesInPostal(it) },
             )
 
-        }
-    }
-}
-
-@Composable
-private fun positionSetting(
-    title: String,
-    explanation: String,
-    isRight: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.settings_position_left),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isRight) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.primary
-                },
-            )
-            Switch(
-                checked = isRight,
-                onCheckedChange = onToggle,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            Text(
-                text = stringResource(R.string.settings_position_right),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isRight) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
-        }
-        Text(
-            text = explanation,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-internal fun toggleSetting(
-    title: String,
-    explanation: String?,
-    checked: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(
-                checked = checked,
-                onCheckedChange = onToggle,
-            )
-        }
-        if (explanation != null) {
-            Text(
-                text = explanation,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun themeSelector(
-    selected: Theme,
-    onSelect: (Theme) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectableGroup(),
-    ) {
-        Theme.entries.forEach { mode ->
-            val label = stringResource(
-                when (mode) {
-                    Theme.SYSTEM -> R.string.settings_theme_system
-                    Theme.LIGHT -> R.string.settings_theme_light
-                    Theme.DARK -> R.string.settings_theme_dark
-                }
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(
-                        selected = mode == selected,
-                        onClick = { onSelect(mode) },
-                        role = Role.RadioButton,
-                    )
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = mode == selected, onClick = null)
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(start = 12.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun languageSelector(
-    selected: AppLanguage,
-    onSelect: (AppLanguage) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectableGroup(),
-    ) {
-        AppLanguage.entries.forEach { language ->
-            val label = stringResource(
-                when (language) {
-                    AppLanguage.SYSTEM -> R.string.settings_language_system
-                    AppLanguage.ENGLISH -> R.string.settings_language_english
-                    AppLanguage.DUTCH -> R.string.settings_language_dutch
-                }
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(
-                        selected = language == selected,
-                        onClick = { onSelect(language) },
-                        role = Role.RadioButton,
-                    )
-                    .padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = language == selected, onClick = null)
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(start = 12.dp),
-                )
-            }
         }
     }
 }
