@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 
-import com.nebulousprime26.mileage_tracker.db.DatabaseProvider
+import com.nebulousprime26.mileage_tracker.data.database.DatabaseProvider
 import com.nebulousprime26.mileage_tracker.db.cipher.EncryptedBackup
 import com.nebulousprime26.mileage_tracker.db.cipher.Encryption
 import com.nebulousprime26.mileage_tracker.db.utils.toJson

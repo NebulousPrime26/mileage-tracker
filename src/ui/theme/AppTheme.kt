@@ -6,7 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-import com.nebulousprime26.mileage_tracker.settings.model.Theme
+import com.nebulousprime26.mileage_tracker.data.preferences.Theme
 
 @Composable
 fun AppTheme(

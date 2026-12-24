@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.db.local.Trip
+import com.nebulousprime26.mileage_tracker.data.database.Trip
 
 private val dateTimeFormatter = DateTimeFormatter
     .ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)

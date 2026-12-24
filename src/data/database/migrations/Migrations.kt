@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.db.migrations
+package com.nebulousprime26.mileage_tracker.data.database.migrations
 
 import androidx.room.migration.Migration
 

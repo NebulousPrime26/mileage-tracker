@@ -48,6 +48,17 @@ update. No scheduled background checks, automatic downloads, or unattended
 installations are performed. Manual checks remain available in Settings and
 report errors there.
 
+## Code layout
+
+Shared database code and migrations live in [src/data/database](src/data/database/).
+Shared preferences and their models live in [src/data/preferences](src/data/preferences/).
+Their tests mirror these packages under [tests/data](tests/data/).
+
+Historical Room schemas remain in [schemas](schemas/). The
+`com.nebulousprime26.mileage_tracker.data.database.MileageDatabase` history uses
+the original version 1 with `privateUse` and version 2 with `isPrivate`, matching
+the existing migration. Older schema directories are retained unchanged.
+
 ## Tests
 
 Ordinary unit tests use the JUnit Jupiter API and engine (JUnit 5).

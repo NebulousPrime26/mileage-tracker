@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.db.local
+package com.nebulousprime26.mileage_tracker.data.database
 
 import androidx.room.Dao
 import androidx.room.Insert

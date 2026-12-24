@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.db.cipher
+package com.nebulousprime26.mileage_tracker.data.database
 
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec

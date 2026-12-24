@@ -2,7 +2,7 @@ package com.nebulousprime26.mileage_tracker.db.utils
 
 import org.json.JSONObject
 
-import com.nebulousprime26.mileage_tracker.db.local.Trip
+import com.nebulousprime26.mileage_tracker.data.database.Trip
 
 private const val ID = "id"
 private const val START_DATE = "startDate"

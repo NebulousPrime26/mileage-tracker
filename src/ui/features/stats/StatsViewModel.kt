@@ -14,8 +14,8 @@ import java.util.Calendar
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.domain.MonthlyStats
 import com.nebulousprime26.mileage_tracker.domain.YearlyStats
-import com.nebulousprime26.mileage_tracker.db.local.TripDao
-import com.nebulousprime26.mileage_tracker.db.DatabaseProvider
+import com.nebulousprime26.mileage_tracker.data.database.TripDao
+import com.nebulousprime26.mileage_tracker.data.database.DatabaseProvider
 
 class StatsViewModel(app: Application) : AndroidViewModel(app) {
     private val dao: TripDao = DatabaseProvider.getInstance(app).tripDao()

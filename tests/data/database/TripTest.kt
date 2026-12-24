@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.db.local
+package com.nebulousprime26.mileage_tracker.data.database
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals

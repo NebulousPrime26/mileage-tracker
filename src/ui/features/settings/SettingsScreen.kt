@@ -29,8 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.settings.model.AppLanguage
-import com.nebulousprime26.mileage_tracker.settings.model.Theme
+import com.nebulousprime26.mileage_tracker.data.preferences.AppLanguage
+import com.nebulousprime26.mileage_tracker.data.preferences.Theme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

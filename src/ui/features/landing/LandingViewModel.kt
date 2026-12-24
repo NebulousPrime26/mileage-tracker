@@ -18,12 +18,12 @@ import com.nebulousprime26.mileage_tracker.db.export.BackupException
 import com.nebulousprime26.mileage_tracker.db.export.TripBackup
 import com.nebulousprime26.mileage_tracker.db.export.exportDb
 import com.nebulousprime26.mileage_tracker.db.export.shareCsv
-import com.nebulousprime26.mileage_tracker.db.local.Trip
-import com.nebulousprime26.mileage_tracker.db.local.TripDao
-import com.nebulousprime26.mileage_tracker.db.DatabaseProvider
+import com.nebulousprime26.mileage_tracker.data.database.Trip
+import com.nebulousprime26.mileage_tracker.data.database.TripDao
+import com.nebulousprime26.mileage_tracker.data.database.DatabaseProvider
 
-import com.nebulousprime26.mileage_tracker.settings.data.SettingsRepository
-import com.nebulousprime26.mileage_tracker.settings.model.AppLanguage
+import com.nebulousprime26.mileage_tracker.data.preferences.SettingsRepository
+import com.nebulousprime26.mileage_tracker.data.preferences.AppLanguage
 import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogProvider
 import com.nebulousprime26.mileage_tracker.ui.features.landing.changelog.ChangelogRelease
 

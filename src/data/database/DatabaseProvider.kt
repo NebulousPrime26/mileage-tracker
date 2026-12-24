@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.db
+package com.nebulousprime26.mileage_tracker.data.database
 
 import android.content.Context
 import androidx.room.Room
@@ -6,9 +6,7 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
-import com.nebulousprime26.mileage_tracker.db.cipher.DbKeyManager
-import com.nebulousprime26.mileage_tracker.db.local.MileageDatabase
-import com.nebulousprime26.mileage_tracker.db.migrations.ALL_MIGRATIONS
+import com.nebulousprime26.mileage_tracker.data.database.migrations.ALL_MIGRATIONS
 
 object DatabaseProvider {
 

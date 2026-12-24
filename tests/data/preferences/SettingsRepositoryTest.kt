@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.settings.data
+package com.nebulousprime26.mileage_tracker.data.preferences
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

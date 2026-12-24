@@ -7,7 +7,7 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.nebulousprime26.mileage_tracker.settings.data.SettingsRepository
+import com.nebulousprime26.mileage_tracker.data.preferences.SettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive

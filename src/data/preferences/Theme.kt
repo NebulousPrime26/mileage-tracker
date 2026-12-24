@@ -1,4 +1,4 @@
-package com.nebulousprime26.mileage_tracker.settings.model
+package com.nebulousprime26.mileage_tracker.data.preferences
 
 enum class Theme (val darkScheme: Boolean?){
     SYSTEM(null),

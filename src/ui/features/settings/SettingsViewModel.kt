@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import com.nebulousprime26.mileage_tracker.settings.data.SettingsRepository
-import com.nebulousprime26.mileage_tracker.settings.model.AppLanguage
-import com.nebulousprime26.mileage_tracker.settings.model.Theme
+import com.nebulousprime26.mileage_tracker.data.preferences.SettingsRepository
+import com.nebulousprime26.mileage_tracker.data.preferences.AppLanguage
+import com.nebulousprime26.mileage_tracker.data.preferences.Theme
 
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = SettingsRepository(app)

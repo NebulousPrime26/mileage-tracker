@@ -15,7 +15,7 @@ import java.util.Date
 import java.util.Locale
 
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.db.local.Trip
+import com.nebulousprime26.mileage_tracker.data.database.Trip
 import com.nebulousprime26.mileage_tracker.db.utils.toJson
 import com.nebulousprime26.mileage_tracker.db.utils.toTrip
 

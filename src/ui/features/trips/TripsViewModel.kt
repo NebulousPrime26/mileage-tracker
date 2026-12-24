@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-import com.nebulousprime26.mileage_tracker.db.local.Trip
-import com.nebulousprime26.mileage_tracker.db.local.TripDao
-import com.nebulousprime26.mileage_tracker.db.DatabaseProvider
+import com.nebulousprime26.mileage_tracker.data.database.Trip
+import com.nebulousprime26.mileage_tracker.data.database.TripDao
+import com.nebulousprime26.mileage_tracker.data.database.DatabaseProvider
 
 class TripsViewModel(app: Application) : AndroidViewModel(app) {
 
