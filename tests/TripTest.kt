@@ -1,6 +1,6 @@
 package com.nebulousprime26.mileage_tracker.db.local
 
-import kotlin.test.Test
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class TripTest {
