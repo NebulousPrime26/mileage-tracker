@@ -116,12 +116,6 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
 
-        internal fun NetworkCapabilities?.hasWifiInternet(): Boolean =
-            this != null &&
-                hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
-                !hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
-                hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
     
     fun download() {
@@ -235,3 +229,10 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         const val TAG = "UpdateViewModel"
     }
 }
+
+internal fun NetworkCapabilities?.hasWifiInternet(): Boolean =
+    this != null &&
+        hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+        !hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
