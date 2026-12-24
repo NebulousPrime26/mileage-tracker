@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.6] - 2026-12-24
+
+### Added
+- Regression tests for database migrations, backup compatibility, trip filtering, statistics, date conversions, and adaptive layout sizing.
+
+### Changed
+- Reorganised app code by feature, with shared database, preferences, UI, and date helpers.
+- Separated screen wiring, backup state, trip-list components, and statistics calculations for easier maintenance.
+
+### Fixed
+- Text overflow on small screens and with larger fonts, including Dutch labels on landing actions, trip lists and filters, settings, statistics, and changelog headers.
+- Unreachable landing and filter controls, and trip-list content covered by floating buttons.
+- Cramped statistics tables and overlapping chart labels.
+
 ## [0.0.5] - 2026-12-24
 
 ### Added
