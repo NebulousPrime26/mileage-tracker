@@ -20,6 +20,24 @@ This project was written entirely with AI assistance for prototyping and the ini
 - **Settings** — theme (system / light / dark), layout positions, and behaviour toggles for the auto-fill features.
 - **App updates** — check for the latest stable GitHub release from Settings, view its release notes, and download and install it with Android confirmation. Downloads are checked against the release metadata for size, SHA-256, application ID, and version.
 
+## Responsive layouts
+
+Action and form rows stay horizontal when their content fits, then stack on
+narrow screens or with larger text. Field groups use a font-scaled minimum
+width so typing does not change their layout. Chips, legends and trip details
+can wrap. Landing and filter content scroll vertically; statistics tables
+scroll horizontally when the measured labels and values need more space.
+Charts reserve space for measured axis labels and omit crowded month labels.
+Position preferences retain their item order when stacked.
+Trip entry retains its original layout.
+
+For UI changes, check English and Dutch at 320, 360 and 411 dp widths with
+font scales 1.0, 1.3 and 2.0, in portrait and landscape. Check that every action
+remains reachable (including with the keyboard open), the version does not
+overlap landing actions, and the final trip can scroll clear of the floating
+buttons. Scroll filter fields and check that dragging the handle still applies
+filters while Cancel discards changes.
+
 ## Updating the app
 
 On startup, Mileage checks once per app session for a newer stable release when
@@ -73,7 +91,8 @@ Trip and statistics filters share [date-picker conversions](src/core/time/DatePi
 
 Shared database code and migrations live in [src/data/database](src/data/database/).
 Shared preferences and their models live in [src/data/preferences](src/data/preferences/).
-Tests mirror the source packages under [tests/data](tests/data/) and
+Tests mirror the source packages under [tests/core](tests/core/),
+[tests/data](tests/data/) and
 [tests/feature](tests/feature/).
 
 Historical Room schemas remain in [schemas](schemas/). The

@@ -2,7 +2,10 @@ package com.nebulousprime26.mileage_tracker.feature.stats
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,12 +31,14 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.feature.stats.model.MonthlyStats
 import com.nebulousprime26.mileage_tracker.feature.stats.model.StatsMetric
 import java.util.Locale
 
 internal const val MILLIS_PER_HOUR = 3_600_000.0
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChartHeader(
     title: String,
@@ -42,38 +47,46 @@ internal fun ChartHeader(
     isRightSelected: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
-    Row(
+    AdaptiveRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        equalWidth = false,
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f),
         )
-        Text(
-            text = leftLabel,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (isRightSelected) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.primary
-            },
-        )
-        Switch(
-            checked = isRightSelected,
-            onCheckedChange = onToggle,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
-        Text(
-            text = rightLabel,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (isRightSelected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
+        FlowRow(
+            horizontalArrangement = Arrangement.End,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = leftLabel,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.align(Alignment.CenterVertically),
+                color = if (isRightSelected) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            )
+            Switch(
+                checked = isRightSelected,
+                onCheckedChange = onToggle,
+                modifier = Modifier
+                    .align(Alignment.CenterVertically)
+                    .padding(horizontal = 8.dp),
+            )
+            Text(
+                text = rightLabel,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.align(Alignment.CenterVertically),
+                color = if (isRightSelected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        }
     }
 }
 
@@ -136,17 +149,35 @@ internal fun MonthlyLineChart(
     ) {
         if (stats.isEmpty()) return@Canvas
 
-        val leftPad = 52.dp.toPx()
-        val rightPad = 12.dp.toPx()
-        val topPad = 12.dp.toPx()
-        val bottomPad = 40.dp.toPx()
+        val maxValue = totalValues.maxOrNull()?.coerceAtLeast(1e-6) ?: 1.0
+        val gridLines = 4
+        val labelStyle = TextStyle(fontSize = 10.sp, color = labelColor)
+        val axisLabels = (0..gridLines).map { i ->
+            val fraction = i.toFloat() / gridLines
+            val axisLabel = if (metric == StatsMetric.MILEAGE) {
+                formatMileageAxis(maxValue * fraction, kSuffix)
+            } else {
+                formatHoursAxis(maxValue * fraction, hoursIntFormat, hoursDecFormat)
+            }
+            textMeasurer.measure(text = axisLabel, style = labelStyle)
+        }
+        val firstMonthLabel = textMeasurer.measure(stats.first().label, style = labelStyle)
+        val lastMonthLabel = textMeasurer.measure(stats.last().label, style = labelStyle)
+        val leftPad = maxOf(
+            52.dp.toPx(),
+            axisLabels.maxOf { it.size.width } + 6.dp.toPx(),
+            firstMonthLabel.size.width / 2f,
+        )
+        val rightPad = maxOf(12.dp.toPx(), lastMonthLabel.size.width / 2f)
+        val topPad = maxOf(12.dp.toPx(), axisLabels.maxOf { it.size.height } / 2f)
+        val bottomPad = maxOf(
+            40.dp.toPx(),
+            maxOf(firstMonthLabel.size.height, lastMonthLabel.size.height) + 8.dp.toPx(),
+        )
 
         val chartWidth = size.width - leftPad - rightPad
         val chartHeight = size.height - topPad - bottomPad
 
-        val maxValue = totalValues.maxOrNull()?.coerceAtLeast(1e-6) ?: 1.0
-
-        val gridLines = 4
         for (i in 0..gridLines) {
             val fraction = i.toFloat() / gridLines
             val y = topPad + chartHeight * (1 - fraction)
@@ -156,15 +187,7 @@ internal fun MonthlyLineChart(
                 end = Offset(leftPad + chartWidth, y),
                 strokeWidth = 1.dp.toPx(),
             )
-            val axisLabel = if (metric == StatsMetric.MILEAGE) {
-                formatMileageAxis(maxValue * fraction, kSuffix)
-            } else {
-                formatHoursAxis(maxValue * fraction, hoursIntFormat, hoursDecFormat)
-            }
-            val layout = textMeasurer.measure(
-                text = axisLabel,
-                style = TextStyle(fontSize = 10.sp, color = labelColor),
-            )
+            val layout = axisLabels[i]
             drawText(
                 textLayoutResult = layout,
                 topLeft = Offset(
@@ -184,19 +207,29 @@ internal fun MonthlyLineChart(
 
         val maxLabels = 6
         val labelStep = maxOf(1, (n + maxLabels - 1) / maxLabels)
+        val labelGap = 8.dp.toPx()
+        // Reserve space for the final month before accepting earlier labels.
+        val lastLabelLeft = (xFor(n - 1) - lastMonthLabel.size.width / 2f)
+            .coerceIn(0f, (size.width - lastMonthLabel.size.width).coerceAtLeast(0f))
+        var previousLabelRight = Float.NEGATIVE_INFINITY
         stats.forEachIndexed { i, month ->
             if (i % labelStep == 0 || i == n - 1) {
                 val layout = textMeasurer.measure(
                     text = month.label,
-                    style = TextStyle(fontSize = 10.sp, color = labelColor),
+                    style = labelStyle,
                 )
-                drawText(
-                    textLayoutResult = layout,
-                    topLeft = Offset(
-                        xFor(i) - layout.size.width / 2f,
-                        topPad + chartHeight + 8.dp.toPx(),
-                    ),
-                )
+                val labelLeft = (xFor(i) - layout.size.width / 2f)
+                    .coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f))
+                val labelRight = labelLeft + layout.size.width
+                if (labelLeft >= previousLabelRight + labelGap &&
+                    (i == n - 1 || labelRight + labelGap <= lastLabelLeft)
+                ) {
+                    drawText(
+                        textLayoutResult = layout,
+                        topLeft = Offset(labelLeft, topPad + chartHeight + 8.dp.toPx()),
+                    )
+                    previousLabelRight = labelRight
+                }
             }
         }
 

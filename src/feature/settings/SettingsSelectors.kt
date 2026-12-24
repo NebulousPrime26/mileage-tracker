@@ -2,6 +2,8 @@ package com.nebulousprime26.mileage_tracker.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,9 +20,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.data.preferences.AppLanguage
 import com.nebulousprime26.mileage_tracker.data.preferences.Theme
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun positionSetting(
     title: String,
@@ -32,38 +36,46 @@ internal fun positionSetting(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(
+        AdaptiveRow(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            equalWidth = false,
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
             )
-            Text(
-                text = stringResource(R.string.settings_position_left),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isRight) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.primary
-                },
-            )
-            Switch(
-                checked = isRight,
-                onCheckedChange = onToggle,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            Text(
-                text = stringResource(R.string.settings_position_right),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isRight) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_position_left),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    color = if (isRight) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                )
+                Switch(
+                    checked = isRight,
+                    onCheckedChange = onToggle,
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .padding(horizontal = 8.dp),
+                )
+                Text(
+                    text = stringResource(R.string.settings_position_right),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    color = if (isRight) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
         }
         Text(
             text = explanation,
