@@ -1,3 +1,16 @@
+## [0.0.6] - 2026-12-24
+
+### Toegevoegd
+- Meer tests voor ritten, back-ups, statistieken en database-upgrades.
+
+### Gewijzigd
+- Code per functie ingedeeld voor eenvoudiger onderhoud.
+
+### Opgelost
+- Lange teksten op kleine schermen of bij grotere letters.
+- Moeilijk bereikbare knoppen en overlappende inhoud.
+- Krappe statistiektabellen en overlappende grafieklabels.
+
 ## [0.0.5] - 2026-12-24
 
 ### Toegevoegd

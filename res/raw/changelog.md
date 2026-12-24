@@ -1,3 +1,16 @@
+## [0.0.6] - 2026-12-24
+
+### Added
+- More tests for trips, backups, statistics and database upgrades.
+
+### Changed
+- Code organised by feature for easier maintenance.
+
+### Fixed
+- Long labels on small screens or with larger text.
+- Hard-to-reach controls and overlapping content.
+- Cramped statistics tables and overlapping chart labels.
+
 ## [0.0.5] - 2026-12-24
 
 ### Added
