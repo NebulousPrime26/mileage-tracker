@@ -166,9 +166,11 @@ fun TripEntryScreen(
         null
     }
 
-    val (conflictingTrip, earlierTrip, laterTrip) = checkTripHistory(
+    val (conflictingTrip, earlierTrip, laterTrip) = remember(
         existingTrips, existingTrip?.id, startDateMillis, startMileage, endMileage,
-    )
+    ) {
+        checkTripHistory(existingTrips, existingTrip?.id, startDateMillis, startMileage, endMileage)
+    }
 
     val chronologyError: String? = when {
         startMileage == null || endMileage == null || endMileage < startMileage -> null
