@@ -1,3 +1,19 @@
+## [0.0.7] - 2026-12-27
+
+### Toegevoegd
+- Sla via Delen je ritten als CSV-bestand op in een map of stuur het bestand naar een andere app.
+- Bekijk vóór het terugzetten hoeveel ritten worden vervangen en hoeveel er in de back-up staan.
+
+### Gewijzigd
+- Maak via Back-up een versleutelde kopie van je ritten of zet een back-up terug.
+- Instellingen staat naast Doorgaan. Tik op het versienummer voor alle versienotities.
+- Controleer op updates onder Back-up. Automatische controles via wifi blijven optioneel.
+
+### Opgelost
+- Zonder internetverbinding zie je nu hoe je opnieuw kunt controleren op updates.
+- Bij een beschikbare update zie je nu opgemaakte versienotities in de taal van de app.
+- Sluit je het updatevenster na het downloaden maar vóór de installatie, dan wordt het bestand verwijderd.
+
 ## [0.0.6] - 2026-12-24
 
 ### Toegevoegd
