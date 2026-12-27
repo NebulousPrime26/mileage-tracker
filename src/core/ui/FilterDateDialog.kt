@@ -1,0 +1,39 @@
+package com.nebulousprime26.mileage_tracker.core.ui
+
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.core.time.toUtcDateMillis
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun FilterDateDialog(
+    initialLocalMillis: Long?,
+    onDateSelected: (Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initialLocalMillis?.let(::toUtcDateMillis)
+            ?: System.currentTimeMillis(),
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let(onDateSelected)
+                onDismiss()
+            }) { Text(stringResource(R.string.common_ok)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    ) {
+        DatePicker(state = state)
+    }
+}
