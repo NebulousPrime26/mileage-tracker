@@ -59,19 +59,6 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = stringResource(R.string.update_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            SettingToggle(
-                title = stringResource(R.string.update_automatic_checks),
-                explanation = stringResource(R.string.update_automatic_checks_description),
-                checked = automaticUpdateChecks,
-                onToggle = viewModel::setAutomaticUpdateChecks,
-            )
-
-            HorizontalDivider()
-
             // ── Appearance ───────────────────────────────────────────
             Text(
                 text = stringResource(R.string.settings_section_appearance),
@@ -154,6 +141,12 @@ fun SettingsScreen(
                 onToggle = { viewModel.setAllowSpacesInPostal(it) },
             )
 
+            SettingToggle(
+                title = stringResource(R.string.update_automatic_checks),
+                explanation = null,
+                checked = automaticUpdateChecks,
+                onToggle = viewModel::setAutomaticUpdateChecks,
+            )
         }
     }
 }

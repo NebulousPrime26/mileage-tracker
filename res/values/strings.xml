@@ -144,8 +144,7 @@
 
     <!-- App updates -->
     <string name="update_title">App updates</string>
-    <string name="update_automatic_checks">Automatic update checks</string>
-    <string name="update_automatic_checks_description">Check over Wi-Fi when opening Mileage. You can always check manually from the landing page</string>
+    <string name="update_automatic_checks">Check for updates on startup</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_up_to_date">You are using the latest stable version.</string>
