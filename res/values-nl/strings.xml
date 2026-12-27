@@ -15,6 +15,15 @@
     <string name="landing_import">Importeer</string>
     <string name="landing_export">Exporteer</string>
     <string name="landing_share">Delen</string>
+    <string name="csv_share_title">CSV-bestand met ritten delen</string>
+    <string name="csv_share_to_app">Delen met een app</string>
+    <string name="csv_save_to_folder">Opslaan in map</string>
+    <string name="csv_saved">Het CSV-bestand is opgeslagen op de gekozen locatie.</string>
+    <string name="csv_error_title">CSV-bestand delen mislukt</string>
+    <string name="csv_error_source">Het CSV-bestand is niet meer beschikbaar. Tik op Delen om het opnieuw te proberen.</string>
+    <string name="csv_error_save">Het CSV-bestand kon niet worden opgeslagen. Probeer een andere locatie.</string>
+    <string name="csv_error_no_picker">Er is geen bestandskiezer beschikbaar om een map te kiezen.</string>
+    <string name="csv_error_no_share_app">Er is geen app beschikbaar om het CSV-bestand te delen.</string>
 
     <!-- Trips screen -->
     <string name="trips_title">Ritten</string>

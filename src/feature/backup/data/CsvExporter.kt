@@ -1,6 +1,7 @@
 package com.nebulousprime26.mileage_tracker.feature.backup.data
 
 import android.content.Context
+import android.content.ContentResolver
 import android.net.Uri
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,20 @@ internal fun writeSharedCsvFile(context: Context, trips: List<Trip>): File =
     File(context.cacheDir, "shared").apply { mkdirs() }
         .resolve("mileage-trips-${LocalDate.now()}.csv")
         .apply { writeText(buildCsv(context, trips), Charsets.UTF_8) }
+
+internal suspend fun saveSharedCsv(context: Context, source: Uri, destination: Uri) {
+    withContext(csvDispatcher) {
+        if (destination.scheme != ContentResolver.SCHEME_CONTENT) {
+            throw BackupException(R.string.csv_error_save)
+        }
+        val resolver = context.contentResolver
+        val input = resolver.openInputStream(source) ?: throw BackupException(R.string.csv_error_source)
+        input.use {
+            val output = resolver.openOutputStream(destination, "wt") ?: throw BackupException(R.string.csv_error_save)
+            output.use { target -> input.copyTo(target) }
+        }
+    }
+}
 
 /** Builds the CSV body for [trips], in chronological order. */
 private fun buildCsv(context: Context, trips: List<Trip>): String {

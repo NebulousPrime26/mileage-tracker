@@ -15,6 +15,15 @@
     <string name="landing_import">Import</string>
     <string name="landing_export">Export</string>
     <string name="landing_share">Share</string>
+    <string name="csv_share_title">Share trip CSV</string>
+    <string name="csv_share_to_app">Share to an app</string>
+    <string name="csv_save_to_folder">Save to folder</string>
+    <string name="csv_saved">CSV saved to the selected location.</string>
+    <string name="csv_error_title">Could not share CSV</string>
+    <string name="csv_error_source">The prepared CSV is no longer available. Tap Share to try again.</string>
+    <string name="csv_error_save">Could not write the CSV. Try another location.</string>
+    <string name="csv_error_no_picker">No document picker is available to choose a folder.</string>
+    <string name="csv_error_no_share_app">No app is available to share the CSV.</string>
 
     <!-- Trips screen -->
     <string name="trips_title">Trips</string>

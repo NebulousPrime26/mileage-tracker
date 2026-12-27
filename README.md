@@ -15,6 +15,7 @@ This project was written entirely with AI assistance for prototyping and the ini
 - **Trip log** — record each trip with start and end date-time, postal codes, odometer readings, license plate, and notes. Mark trips as private or business.
 - **Auto-fill** — new trips default to where the last one finished: start postal code, odometer reading, and license plate carry over. Optionally assume a return leg and pre-fill the end postal code too.
 - **Drafts** — save an incomplete trip and finish it later. Drafts are marked in the list and excluded from the auto-fill defaults.
+- **Share trips as CSV** — tap **Share**, then **Share to an app** or **Save to folder**. Saving opens Android's file picker so you can choose the folder and filename. Both options use the same unencrypted CSV; **Export** still creates an encrypted backup.
 - **Statistics** — line charts and a yearly table showing mileage or travel time, split into private, business, and total. Filter by date range, and switch between per-period and cumulative (mileage) or per-trip average (time).
 - **Encrypted storage** — the trip database is encrypted with SQLCipher, and the key is wrapped by the Android Keystore so it never exists in plaintext on disk.
 - **Settings** — theme (system / light / dark), layout positions, and behaviour toggles for the auto-fill features.
