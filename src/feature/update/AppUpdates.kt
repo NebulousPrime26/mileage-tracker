@@ -41,7 +41,8 @@ internal fun LandingUpdateButton(
 }
 
 private val UpdateState.startsNewCheck: Boolean
-    get() = this == UpdateState.Idle || this == UpdateState.UpToDate
+    get() = this == UpdateState.Idle || this == UpdateState.UpToDate ||
+        this == UpdateState.NoInternet || this == UpdateState.CheckFailed
 
 @Composable
 internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) {
@@ -79,6 +80,10 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
                     }
                     UpdateState.UpToDate ->
                         Text(stringResource(R.string.update_up_to_date))
+                    UpdateState.NoInternet ->
+                        Text(stringResource(R.string.update_no_internet), color = MaterialTheme.colorScheme.error)
+                    UpdateState.CheckFailed ->
+                        Text(stringResource(R.string.update_check_failed), color = MaterialTheme.colorScheme.error)
                     is UpdateState.Available -> {
                         Text(stringResource(R.string.update_available, current.release.versionName))
                         if (current.release.releaseNotes.isNotBlank()) Text(current.release.releaseNotes)
@@ -108,6 +113,9 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
         },
         confirmButton = {
             when (current) {
+                UpdateState.NoInternet, UpdateState.CheckFailed -> TextButton(onClick = viewModel::checkForUpdate) {
+                    Text(stringResource(R.string.update_retry))
+                }
                 UpdateState.Idle, is UpdateState.Failed -> TextButton(onClick = viewModel::checkForUpdate) {
                     Text(stringResource(R.string.update_check))
                 }

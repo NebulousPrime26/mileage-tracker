@@ -56,6 +56,7 @@ Turn it off to disable startup checks; the choice is saved for future launches.
 Manual checks, downloads, and installation remain available.
 
 On the landing page, tap **Check for updates** below **Backup**, then **Download update** if a release is available.
+Manual checks work over Wi-Fi or mobile data. If there is no internet connection, Mileage skips the request and lets you retry after reconnecting.
 Downloads can be cancelled. After verification, tap **Install update**. On the first
 update, allow Mileage to install apps in Android settings, then return to Mileage
 and confirm installation in the Android installer. If permission is denied, the

@@ -20,6 +20,8 @@ import java.io.IOException
 sealed interface UpdateState {
     object Idle : UpdateState
     object Checking : UpdateState
+    object NoInternet : UpdateState
+    object CheckFailed : UpdateState
     object UpToDate : UpdateState
     
     data class Available(val release: UpdateRelease) : UpdateState
@@ -92,12 +94,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 if (!settings.automaticUpdateChecks.first()) return@launch
 
-                val connectivity = getApplication<Application>()
-                    .getSystemService(ConnectivityManager::class.java)
-                val capabilities = connectivity.getNetworkCapabilities(
-                    connectivity.activeNetwork
-                )
-                if (!capabilities.hasWifiInternet()) return@launch
+                if (!activeNetworkCapabilities().hasWifiInternet()) return@launch
 
                 val release = repository.checkForUpdate()
                 ensureActive()
@@ -124,15 +121,30 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             initial = UpdateState.Checking,
             onCancelled = UpdateState.Idle,
         ) {
-            val release = repository.checkForUpdate()
-            
-            _state.value = if (release == null) {
-                UpdateState.UpToDate
-            } else {
-                UpdateState.Available(release)
+            _state.value = try {
+                manualCheckResult()
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Manual update check was not permitted", e)
+                UpdateState.CheckFailed
             }
         }
+    }
 
+    private fun activeNetworkCapabilities(): NetworkCapabilities? {
+        val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java) ?: return null
+        return connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+    }
+
+    private suspend fun manualCheckResult(): UpdateState {
+        if (!activeNetworkCapabilities().hasValidatedInternet()) return UpdateState.NoInternet
+
+        return try {
+            val release = repository.checkForUpdate()
+            if (release == null) UpdateState.UpToDate else UpdateState.Available(release)
+        } catch (e: IOException) {
+            Log.w(TAG, "Manual update check failed", e)
+            if (activeNetworkCapabilities().hasValidatedInternet()) UpdateState.CheckFailed else UpdateState.NoInternet
+        }
     }
     
     fun download() {
@@ -247,9 +259,13 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     }
 }
 
+internal fun NetworkCapabilities?.hasValidatedInternet(): Boolean =
+    this != null &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+
 internal fun NetworkCapabilities?.hasWifiInternet(): Boolean =
     this != null &&
         hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
         !hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
-        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        hasValidatedInternet()

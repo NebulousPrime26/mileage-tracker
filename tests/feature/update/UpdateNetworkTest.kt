@@ -12,6 +12,22 @@ import kotlin.test.assertTrue
 @Config(manifest = Config.NONE, sdk = [28])
 class UpdateNetworkTest {
     @Test
+    fun `manual checks accept validated Wi-Fi and mobile data`() {
+        assertTrue(wifi().hasValidatedInternet())
+        val cellular = wifi().removeTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+        assertTrue(cellular.hasValidatedInternet())
+    }
+
+    @Test
+    fun `manual checks skip missing and unvalidated connections`() {
+        val offline: NetworkCapabilities? = null
+        assertFalse(offline.hasValidatedInternet())
+        assertFalse(wifi().removeCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED).hasValidatedInternet())
+        assertFalse(wifi().removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).hasValidatedInternet())
+    }
+
+    @Test
     fun `automatic check requires validated Wi-Fi internet`() {
         assertTrue(wifi().hasWifiInternet())
     }
