@@ -85,7 +85,10 @@ fun MileageApp(
         }
 
         if (showUpdates) {
-            AppUpdateDialog(viewModel = updateVm, onDismiss = { showUpdates = false })
+            AppUpdateDialog(viewModel = updateVm, onDismiss = {
+                updateVm.discardPendingDownload()
+                showUpdates = false
+            })
         }
 
         BackHandler(enabled = screen != Screen.Landing) {
