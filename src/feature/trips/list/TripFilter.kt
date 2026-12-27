@@ -14,29 +14,19 @@ internal data class TripFilterSpec(
     // Drafts are shown by default. Turning this off hides them.
     val hideDrafts: Boolean = false,
 ) {
-    val isActive: Boolean
-        get() = startDateFrom != null ||
-            startDateTo != null ||
-            startPostalContains.isNotBlank() ||
-            endPostalContains.isNotBlank() ||
-            licensePlateContains.isNotBlank() ||
-            minDistanceKm != null ||
-            maxDistanceKm != null ||
-            privateOnly != null ||
-            hideDrafts
+    val activeCount = booleanArrayOf(
+        startDateFrom != null,
+        startDateTo != null,
+        startPostalContains.isNotBlank(),
+        endPostalContains.isNotBlank(),
+        licensePlateContains.isNotBlank(),
+        minDistanceKm != null,
+        maxDistanceKm != null,
+        privateOnly != null,
+        hideDrafts,
+    ).count { it }
 
-    val activeCount: Int
-        get() = listOf(
-            startDateFrom != null,
-            startDateTo != null,
-            startPostalContains.isNotBlank(),
-            endPostalContains.isNotBlank(),
-            licensePlateContains.isNotBlank(),
-            minDistanceKm != null,
-            maxDistanceKm != null,
-            privateOnly != null,
-            hideDrafts,
-        ).count { it }
+    val isActive: Boolean get() = activeCount != 0
 }
 
 internal fun List<Trip>.applyFilter(spec: TripFilterSpec): List<Trip> = filter { trip ->

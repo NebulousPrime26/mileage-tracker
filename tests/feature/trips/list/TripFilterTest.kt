@@ -6,6 +6,14 @@ import kotlin.test.assertEquals
 
 class TripFilterTest {
     @Test
+    fun `blank text is inactive but an explicit business selection counts`() {
+        val blank = TripFilterSpec(startPostalContains = "  ", licensePlateContains = "\t")
+        assertEquals(0, blank.activeCount)
+        val business = blank.copy(privateOnly = false, hideDrafts = true)
+        assertEquals(2, business.activeCount)
+    }
+
+    @Test
     fun `date and distance bounds are inclusive and all apply`() {
         val trips = listOf(
             trip(id = 2L, startDate = 200L, distance = 20.0),
