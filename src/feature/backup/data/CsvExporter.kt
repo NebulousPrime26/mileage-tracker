@@ -3,6 +3,8 @@ package com.nebulousprime26.mileage_tracker.feature.backup.data
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -18,10 +20,13 @@ private val dateTimeFormatter = DateTimeFormatter
     .withZone(ZoneId.systemDefault())
 private fun Double.csvNumber(): String = String.format(Locale.ROOT, "%.1f", this)
 
+// Requests on the same day write to the same share file.
+private val csvDispatcher = Dispatchers.IO.limitedParallelism(1)
+
 /** Builds and shares a CSV of all trips. */
-fun shareCsv(context: Context, trips: List<Trip>): Uri {
+suspend fun shareCsv(context: Context, trips: List<Trip>): Uri = withContext(csvDispatcher) {
     val file = writeSharedCsvFile(context, trips)
-    return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }
 
 internal fun writeSharedCsvFile(context: Context, trips: List<Trip>): File =
