@@ -24,8 +24,8 @@ settings:
   android:
     namespace: "com.nebulousprime26.mileage_tracker"
     applicationId: "com.nebulousprime26.mileage_tracker"
-    versionCode: 6
-    versionName: "0.0.6"
+    versionCode: 7
+    versionName: "0.0.7"
     signing:
       enabled: true
       propertiesFile: keystore.properties

@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.0.7] - 2026-12-27
+
+### Added
+- Save a trip CSV to a folder or send it to another app from Share.
+- Preview the number of trips on the device and in a backup before confirming a restore.
+
+### Changed
+- Separated CSV sharing from encrypted backup and restore. Recovery keys are copied only on request.
+- Grouped Continue and Settings on the landing page. Tap the version to read the full changelog.
+- Moved manual update checks below Backup. The automatic Wi-Fi check can still be turned off in Settings.
+- Moved CSV generation off the UI thread and reduced repeated work in trip filtering, trip validation and statistics.
+
+### Fixed
+- Manual update checks now explain when there is no internet connection and offer a retry.
+- The update dialog shows formatted English or Dutch notes for the offered version instead of raw GitHub release text.
+- Closing the update dialog after a download finishes now deletes the uninstalled APK.
+
 ## [0.0.6] - 2026-12-24
 
 ### Added

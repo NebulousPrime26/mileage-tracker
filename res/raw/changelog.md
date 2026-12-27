@@ -1,3 +1,19 @@
+## [0.0.7] - 2026-12-27
+
+### Added
+- Save a trip CSV to a folder or send it to another app from Share.
+- Compare the trips on your device with the number in a backup before restoring it.
+
+### Changed
+- Use Backup to create or restore an encrypted copy of your trips.
+- Find Settings beside Continue and tap the version to read all release notes.
+- Check for updates below Backup. Automatic Wi-Fi checks are still optional.
+
+### Fixed
+- If you are offline, update checks explain how to reconnect and try again.
+- Available updates now show formatted notes in the app's language.
+- If you close the update dialog after downloading but before installing, Mileage deletes the file.
+
 ## [0.0.6] - 2026-12-24
 
 ### Added
