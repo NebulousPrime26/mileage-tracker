@@ -13,14 +13,14 @@
     <string name="landing_continue">Doorgaan</string>
     <string name="landing_settings">Instellingen</string>
     <string name="landing_share">Delen</string>
-    <string name="share_description">Sla je ritten op als CSV of deel ze met een app.</string>
+    <string name="share_description">Sla je ritten op als CSV of deel ze met een app</string>
     <string name="landing_backup">Back-up</string>
-    <string name="backup_description">Maak een versleutelde back-up of zet deze terug.</string>
+    <string name="backup_description">Maak een versleutelde back-up of zet deze terug</string>
     <string name="csv_share_title">CSV-bestand met ritten delen</string>
     <string name="csv_share_to_app">CSV delen met een app</string>
     <string name="csv_save_to_folder">CSV opslaan in een map</string>
-    <string name="csv_folder_description">Kies een map en bestandsnaam.</string>
-    <string name="csv_app_description">Open het deelmenu van Android.</string>
+    <string name="csv_folder_description">Kies een map en bestandsnaam</string>
+    <string name="csv_app_description">Open het deelmenu van Android</string>
     <string name="csv_saved">Het CSV-bestand is opgeslagen op de gekozen locatie.</string>
     <string name="csv_error_source">Het CSV-bestand is niet meer beschikbaar. Tik op Delen om het opnieuw te proberen.</string>
     <string name="csv_error_save">Het CSV-bestand kon niet worden opgeslagen. Probeer een andere locatie.</string>
@@ -165,13 +165,13 @@
 
     <!-- Back-up -->
     <string name="create_backup">Back-up maken</string>
-    <string name="create_backup_description">Bewaar een versleutelde kopie van al je ritten in Downloads.</string>
+    <string name="create_backup_description">Bewaar een versleutelde kopie van al je ritten in Downloads</string>
     <string name="restore_backup">Back-up terugzetten</string>
-    <string name="restore_backup_description">Kies een back-upbestand en ontgrendel het met de herstelsleutel.</string>
+    <string name="restore_backup_description">Kies een back-upbestand en ontgrendel het met de herstelsleutel</string>
     <string name="save_to_downloads">Back-up opslaan in Downloads</string>
     <string name="choose_backup_file">Back-upbestand kiezen</string>
     <string name="backup_no_picker">Er is geen bestandskiezer beschikbaar.</string>
-    <string name="backup_downloads_permission">Deze Android-versie heeft opslagtoegang nodig om in Downloads op te slaan.</string>
+    <string name="backup_downloads_permission">Deze Android-versie heeft opslagtoegang nodig om in Downloads op te slaan</string>
     <string name="selected_backup">Geselecteerde back-up</string>
     <string name="change_file">Ander bestand kiezen</string>
     <string name="recovery_key">Herstelsleutel</string>
@@ -181,9 +181,9 @@
     <string name="review_restore">Herstel controleren</string>
     <string name="export_key_warning">Bewaar deze herstelsleutel op een veilige plek voordat je de back-up opslaat. Je hebt de sleutel nodig om de back-up terug te zetten en krijgt hem niet opnieuw te zien.</string>
     <string name="export_key_copied">Gekopieerd naar klembord.</string>
-    <string name="export_key_backup_will_be">Back-up wordt opgeslagen als %1$s.</string>
+    <string name="export_key_backup_will_be">Back-up wordt opgeslagen als %1$s</string>
     <string name="export_done_message">Opgeslagen in Downloads als %1$s.</string>
-    <string name="import_key_message">Plak of type de sleutel die werd getoond toen deze back-up werd gemaakt.</string>
+    <string name="import_key_message">Plak of type de sleutel die werd getoond toen deze back-up werd gemaakt</string>
     <string name="import_confirm_title">Alle ritten vervangen?</string>
     <string name="import_confirm_message">Ritten op dit apparaat: %1$d\nRitten in deze back-up: %2$d\n\nAlle ritten op dit apparaat vervangen door de back-up? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="import_confirm_action">Ritten vervangen</string>
