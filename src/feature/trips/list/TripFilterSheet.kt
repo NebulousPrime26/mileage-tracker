@@ -29,8 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -41,7 +39,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,10 +64,10 @@ import kotlin.math.roundToInt
 
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
+import com.nebulousprime26.mileage_tracker.core.ui.FilterDateDialog
 import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
 import com.nebulousprime26.mileage_tracker.core.time.endOfDayLocal
 import com.nebulousprime26.mileage_tracker.core.time.startOfDayLocal
-import com.nebulousprime26.mileage_tracker.core.time.toUtcDateMillis
 
 private const val FILTER_SHEET_ANIM_MS = 350
 private const val FILTER_SHEET_SNAP_MS = 200
@@ -373,53 +370,19 @@ internal fun TripFilterSheet(
     }
 
     if (showStartDatePicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = spec.startDateFrom?.let { toUtcDateMillis(it) }
-                ?: System.currentTimeMillis(),
+        FilterDateDialog(
+            initialLocalMillis = spec.startDateFrom,
+            onDateSelected = { spec = spec.copy(startDateFrom = startOfDayLocal(it)) },
+            onDismiss = { showStartDatePicker = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { showStartDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        spec = spec.copy(startDateFrom = startOfDayLocal(it))
-                    }
-                    showStartDatePicker = false
-                }) { Text(stringResource(R.string.common_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showStartDatePicker = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-        ) {
-            DatePicker(state = pickerState)
-        }
     }
 
     if (showEndDatePicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = spec.startDateTo?.let { toUtcDateMillis(it) }
-                ?: System.currentTimeMillis(),
+        FilterDateDialog(
+            initialLocalMillis = spec.startDateTo,
+            onDateSelected = { spec = spec.copy(startDateTo = endOfDayLocal(it)) },
+            onDismiss = { showEndDatePicker = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { showEndDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let {
-                        spec = spec.copy(startDateTo = endOfDayLocal(it))
-                    }
-                    showEndDatePicker = false
-                }) { Text(stringResource(R.string.common_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEndDatePicker = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-        ) {
-            DatePicker(state = pickerState)
-        }
     }
 }
 
