@@ -39,18 +39,18 @@ class StatsQueryTest {
             val vm = StatsViewModel(app, db.tripDao())
             try {
                 db.tripDao().insertAll(statsFixture(size))
-                val year = async { vm.yearlyStats.first { it.isNotEmpty() }.sumOf { it.totalMileage } }
-                val month = async { vm.monthlyStats.first { it.isNotEmpty() }.sumOf { it.totalMileage } }
+                val result = async { vm.summary.first { it.yearly.isNotEmpty() } }
                 withTimeout(30_000) {
-                    while (!year.isCompleted || !month.isCompleted) {
+                    while (!result.isCompleted) {
                         shadowOf(Looper.getMainLooper()).idle()
                         delay(1)
                     }
                 }
-                assertEquals(size * 5.0, year.await(), 0.0)
-                assertEquals(size * 5.0, month.await(), 0.0)
+                val (year, month) = result.await()
+                assertEquals(size * 5.0, year.sumOf { it.totalMileage }, 0.0)
+                assertEquals(size * 5.0, month.sumOf { it.totalMileage }, 0.0)
                 println("Stats: trips=$size tripSelects=${queries.get()}")
-                assertEquals(2, queries.get())
+                assertEquals(1, queries.get())
             } finally {
                 vm.viewModelScope.cancel()
                 db.close()
