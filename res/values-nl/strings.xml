@@ -144,7 +144,7 @@
 
     <!-- App updates -->
     <string name="update_title">App-updates</string>
-    <string name="update_automatic_checks">Bij opstarten controleren op updates</string>
+    <string name="update_automatic_checks">Controleren bij opstarten</string>
     <string name="update_check">Controleren op updates</string>
     <string name="update_checking">Controleren op updates…</string>
     <string name="update_up_to_date">Je gebruikt de nieuwste stabiele versie.</string>

@@ -51,7 +51,7 @@ There is no message when offline, already up to date, or the automatic check
 fails. Rotating the device or returning from installation settings does not
 repeat the startup check.
 
-**Check for updates on startup** in **Settings → Behaviour** is enabled by default.
+**Check on startup** in **Settings → App updates** is enabled by default.
 Turn it off to disable startup checks; the choice is saved for future launches.
 Manual checks, downloads, and installation remain available.
 
