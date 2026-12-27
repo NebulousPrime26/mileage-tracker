@@ -176,8 +176,8 @@
     <string name="import_key_error">Key must be 64 hex characters</string>
     <string name="import_key_continue">Continue</string>
     <string name="import_confirm_title">Replace all trips?</string>
-    <string name="import_confirm_message">All existing trips will be deleted and replaced by the backup. This cannot be undone.</string>
-    <string name="import_confirm_action">Replace and import</string>
+    <string name="import_confirm_message">Trips on this device: %1$d\nTrips in this backup: %2$d\n\nReplace all trips on this device with the backup? This cannot be undone.</string>
+    <string name="import_confirm_action">Replace trips</string>
     <string name="import_done_title">Import complete</string>
     <string name="import_done_one">1 trip was imported.</string>
     <string name="import_done_many">%1$d trips were imported.</string>

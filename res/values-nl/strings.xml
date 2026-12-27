@@ -176,8 +176,8 @@
     <string name="import_key_error">Sleutel moet 64 hexadecimale tekens zijn</string>
     <string name="import_key_continue">Doorgaan</string>
     <string name="import_confirm_title">Alle ritten vervangen?</string>
-    <string name="import_confirm_message">Alle bestaande ritten worden verwijderd en vervangen met de back-up. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="import_confirm_action">Vervangen en importeren</string>
+    <string name="import_confirm_message">Ritten op dit apparaat: %1$d\nRitten in deze back-up: %2$d\n\nAlle ritten op dit apparaat vervangen door de back-up? Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="import_confirm_action">Ritten vervangen</string>
     <string name="import_done_title">Import voltooid</string>
     <string name="import_done_one">1 rit is geïmporteerd.</string>
     <string name="import_done_many">%1$d ritten zijn geïmporteerd.</string>

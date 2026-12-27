@@ -2,22 +2,26 @@ package com.nebulousprime26.mileage_tracker.feature.backup
 
 import android.app.Application
 import android.net.Uri
+import android.os.Looper
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.nebulousprime26.mileage_tracker.data.database.MileageDatabase
 import com.nebulousprime26.mileage_tracker.data.database.Trip
+import com.nebulousprime26.mileage_tracker.feature.backup.data.BackupEncryption
+import com.nebulousprime26.mileage_tracker.feature.backup.data.TripBackup
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE)
 class BackupViewModelTest {
     private lateinit var db: MileageDatabase
     private lateinit var viewModel: BackupViewModel
@@ -31,7 +35,18 @@ class BackupViewModelTest {
 
     @After fun tearDown() { db.close() }
 
-    @Test fun `submitting an import key waits for confirmation before replacing trips`() = runBlocking {
+    private suspend inline fun <reified T : BackupState> awaitState(noinline matches: (T) -> Boolean = { true }): T =
+        withTimeout(10_000) {
+            var state = viewModel.backupState.value
+            while (state !is T || !matches(state)) {
+                shadowOf(Looper.getMainLooper()).idle()
+                delay(1)
+                state = viewModel.backupState.value
+            }
+            state
+        }
+
+    @Test fun `preview and cancel keep trips intact and only confirmation replaces them`() = runBlocking {
         val existingTrip = Trip(
             id = 1L,
             startDate = 100L,
@@ -47,26 +62,29 @@ class BackupViewModelTest {
         )
         db.tripDao().insert(existingTrip)
         val uri = Uri.parse("content://backups/selected.mlgbak")
-        val key = "aabb ccdd ".repeat(8).trim()
+        val restored = listOf(existingTrip.copy(id = 3), existingTrip.copy(id = 4))
+        val backup = BackupEncryption.encrypt(TripBackup.serializeTrips(restored))
+        val key = BackupEncryption.formatKey(backup.key)
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        shadowOf(app.contentResolver).registerInputStreamSupplier(uri) { backup.blob.inputStream() }
 
         viewModel.beginImport(uri)
-        assertEquals(BackupState.ImportAwaitingKey(uri), viewModel.backupState.value)
+        val file = awaitState<BackupState.ImportAwaitingKey>()
+        viewModel.submitImportKey(uri, "not a recovery key")
+        val failed = awaitState<BackupState.ImportAwaitingKey> { it.error != null }
+        assertEquals(file.uri, failed.uri)
+        viewModel.submitImportKey(uri, key)
+        val preview = awaitState<BackupState.ImportConfirming>()
+        assertEquals(1, preview.existingCount)
+        assertEquals(restored, preview.trips)
+        viewModel.cancelImportConfirmation()
+        assertEquals(file, viewModel.backupState.value)
+        assertEquals(listOf(existingTrip), db.tripDao().getAll().first())
 
         viewModel.submitImportKey(uri, key)
-        assertEquals(BackupState.ImportConfirming(uri, key), viewModel.backupState.value)
-        assertEquals(listOf(existingTrip), db.tripDao().getAll().first())
-    }
-
-    @Test fun `dismissing an import clears confirmation before another file is chosen`() {
-        val firstUri = Uri.parse("content://backups/first.mlgbak")
-        val secondUri = Uri.parse("content://backups/second.mlgbak")
-        viewModel.beginImport(firstUri)
-        viewModel.submitImportKey(firstUri, "ab".repeat(32))
-
-        viewModel.dismissBackupState()
-        assertEquals(BackupState.Idle, viewModel.backupState.value)
-
-        viewModel.beginImport(secondUri)
-        assertEquals(BackupState.ImportAwaitingKey(secondUri), viewModel.backupState.value)
+        awaitState<BackupState.ImportConfirming>()
+        viewModel.confirmImport()
+        assertEquals(BackupState.Imported(2), awaitState<BackupState.Imported>())
+        assertEquals(restored.sortedByDescending { it.id }, db.tripDao().getAll().first())
     }
 }

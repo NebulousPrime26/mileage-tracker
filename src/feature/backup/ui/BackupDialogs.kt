@@ -37,11 +37,15 @@ fun BackupDialogs(
         )
 
         is BackupState.ImportAwaitingKey -> ImportKeyDialog(
+            error = state.error,
+            checking = state.checking,
             onConfirm = { key -> onSubmitImportKey(state.uri, key) },
             onDismiss = onDismiss,
         )
 
         is BackupState.ImportConfirming -> ImportConfirmDialog(
+            existingCount = state.existingCount,
+            backupCount = state.trips.size,
             onConfirm = onConfirmImport,
             onDismiss = onDismiss,
         )

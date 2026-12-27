@@ -21,6 +21,8 @@ import com.nebulousprime26.mileage_tracker.feature.backup.data.BackupEncryption
 
 @Composable
 fun ImportKeyDialog(
+    error: String?,
+    checking: Boolean,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -39,7 +41,9 @@ fun ImportKeyDialog(
                     label = { Text(stringResource(R.string.import_key_label)) },
                     placeholder = { Text(stringResource(R.string.import_key_placeholder)) },
                     isError = keyInput.isNotEmpty() && !isValid,
-                    supportingText = if (keyInput.isNotEmpty() && !isValid) {
+                    supportingText = if (error != null) {
+                        { Text(error) }
+                    } else if (keyInput.isNotEmpty() && !isValid) {
                         { Text(stringResource(R.string.import_key_error)) }
                     } else null,
                     singleLine = true,
@@ -50,7 +54,7 @@ fun ImportKeyDialog(
         confirmButton = {
             TextButton(
                 onClick = { onConfirm(keyInput) },
-                enabled = isValid,
+                enabled = isValid && !checking,
             ) {
                 Text(stringResource(R.string.import_key_continue))
             }
