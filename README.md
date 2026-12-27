@@ -112,6 +112,13 @@ Robolectric runner.
 
 Run the test suite on Windows with `.\kotlin.bat test`.
 
+To compare statistics performance, set `$env:MILEAGE_STATS_BENCHMARK = '1'`
+in PowerShell and run the same suite on the baseline and candidate commits.
+Compare the `Stats:` lines in test output on the same JDK and machine: Room
+trip SELECTs when opening statistics, and median calculator time and allocated
+bytes after warmup for identical 100- and 10,000-trip fixtures. Timing is not a
+test threshold. Remove the opt-in with `Remove-Item Env:MILEAGE_STATS_BENCHMARK`.
+
 ## Tech stack
 
 | Component | Choice |

@@ -14,8 +14,13 @@ import com.nebulousprime26.mileage_tracker.feature.stats.model.YearlyStats
 import com.nebulousprime26.mileage_tracker.data.database.TripDao
 import com.nebulousprime26.mileage_tracker.data.database.DatabaseProvider
 
-class StatsViewModel(app: Application) : AndroidViewModel(app) {
-    private val dao: TripDao = DatabaseProvider.getInstance(app).tripDao()
+internal data class StatsSummary(
+    val yearly: List<YearlyStats> = emptyList(),
+    val monthly: List<MonthlyStats> = emptyList(),
+)
+
+class StatsViewModel internal constructor(app: Application, dao: TripDao) : AndroidViewModel(app) {
+    constructor(app: Application) : this(app, DatabaseProvider.getInstance(app).tripDao())
 
     private val _filterStart = MutableStateFlow<Long?>(null)
     private val _filterEnd = MutableStateFlow<Long?>(null)
@@ -30,29 +35,19 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
         _filterEnd.value = null
     }
 
-    val yearlyStats: StateFlow<List<YearlyStats>> = combine(
+    internal val summary: StateFlow<StatsSummary> = combine(
         dao.getAll(),
         _filterStart,
         _filterEnd,
     ) { trips, start, end ->
-        StatsCalculator.yearlyStats(trips, start, end)
-    }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList(),
+        StatsSummary(
+            yearly = StatsCalculator.yearlyStats(trips, start, end),
+            monthly = StatsCalculator.monthlyStats(trips, start, end),
         )
-
-    val monthlyStats: StateFlow<List<MonthlyStats>> = combine(
-        dao.getAll(),
-        _filterStart,
-        _filterEnd,
-    ) { trips, start, end ->
-        StatsCalculator.monthlyStats(trips, start, end)
     }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList(),
+            initialValue = StatsSummary(),
         )
 }

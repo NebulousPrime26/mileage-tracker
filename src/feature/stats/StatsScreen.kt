@@ -56,8 +56,7 @@ fun StatsScreen(
     viewModel: StatsViewModel,
     onBack: () -> Unit,
 ) {
-    val yearlyStats by viewModel.yearlyStats.collectAsStateWithLifecycle()
-    val monthlyStats by viewModel.monthlyStats.collectAsStateWithLifecycle()
+    val (yearlyStats, monthlyStats) = viewModel.summary.collectAsStateWithLifecycle().value
     val filterStart by viewModel.filterStart.collectAsStateWithLifecycle()
     val filterEnd by viewModel.filterEnd.collectAsStateWithLifecycle()
 
