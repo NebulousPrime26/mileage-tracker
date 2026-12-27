@@ -10,10 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -118,15 +119,35 @@ fun LandingScreen(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineLarge,
                 )
+                TextButton(onClick = viewModel::openFullChangelog) {
+                    Text(
+                        text = stringResource(R.string.landing_release_notes, versionName),
+                        textAlign = TextAlign.Center,
+                    )
+                }
 
-                Button(
-                    onClick = onContinue,
-                    enabled = !busy,
+                AdaptiveRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 32.dp),
+                        .padding(top = 16.dp),
+                    equalWidth = false,
                 ) {
-                    Text(stringResource(R.string.landing_continue))
+                    Button(
+                        onClick = onContinue,
+                        enabled = !busy,
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        shape = MaterialTheme.shapes.large,
+                    ) {
+                        Text(stringResource(R.string.landing_continue))
+                    }
+                    FilledTonalButton(
+                        onClick = onSettings,
+                        enabled = !busy,
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        shape = MaterialTheme.shapes.large,
+                    ) {
+                        Text(stringResource(R.string.landing_settings))
+                    }
                 }
 
                 Surface(
@@ -159,25 +180,6 @@ fun LandingScreen(
                     Text(shareError, modifier = Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error)
                 }
 
-                TextButton(onClick = onSettings, enabled = !busy, modifier = Modifier.padding(top = 8.dp)) {
-                    Text(stringResource(R.string.landing_settings))
-                }
-
-                TextButton(
-                    onClick = viewModel::openFullChangelog,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp),
-                ) {
-                    Text(stringResource(R.string.changelog_button))
-                }
-                Text(
-                    text = stringResource(R.string.version_format, versionName),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 24.dp),
-                )
             }
         }
     }
