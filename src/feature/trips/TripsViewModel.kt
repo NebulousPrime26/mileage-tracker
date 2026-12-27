@@ -23,13 +23,6 @@ class TripsViewModel(app: Application) : AndroidViewModel(app) {
             initialValue = emptyList(),
         )
 
-    val privateTrips: StateFlow<List<Trip>> = dao.getByPrivateUse(true)
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList(),
-        )
-
     val maxEndMileage: StateFlow<Double?> = dao.getMaxEndMileage()
         .stateIn(
             scope = viewModelScope,

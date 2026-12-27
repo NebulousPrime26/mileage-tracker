@@ -13,9 +13,6 @@ interface TripDao {
     @Query("SELECT * FROM trips ORDER BY startDate DESC, id DESC")
     fun getAll(): Flow<List<Trip>>
 
-    @Query("SELECT * FROM trips WHERE isPrivate = :isPrivate ORDER BY startDate DESC, id DESC")
-    fun getByPrivateUse(isPrivate: Boolean): Flow<List<Trip>>
-
     @Query("SELECT * FROM trips WHERE id = :id")
     fun getById(id: Long): Flow<Trip?>
 

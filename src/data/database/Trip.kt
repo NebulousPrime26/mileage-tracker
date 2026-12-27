@@ -3,18 +3,6 @@ package com.nebulousprime26.mileage_tracker.data.database
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-private const val ID = "id"
-private const val START_DATE = "startDate"
-private const val END_DATE = "endDate"
-private const val START_POSTAL_CODE = "startPostalCode"
-private const val END_POSTAL_CODE = "endPostalCode"
-private const val LICENSE_PLATE = "licensePlate"
-private const val START_MILEAGE = "startMileage"
-private const val END_MILEAGE = "endMileage"
-private const val IS_PRIVATE = "isPrivate"
-private const val NOTES = "notes"
-private const val IS_DRAFT = "isDraft"
-
 @Entity(tableName = "trips")
 data class Trip(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
