@@ -20,12 +20,14 @@ private fun Double.csvNumber(): String = String.format(Locale.ROOT, "%.1f", this
 
 /** Builds and shares a CSV of all trips. */
 fun shareCsv(context: Context, trips: List<Trip>): Uri {
-    val file = File(context.cacheDir, "shared").apply { mkdirs() }
-        .resolve("mileage-trips-${LocalDate.now()}.csv")
-        .apply { writeText(buildCsv(context, trips), Charsets.UTF_8) }
-
+    val file = writeSharedCsvFile(context, trips)
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }
+
+internal fun writeSharedCsvFile(context: Context, trips: List<Trip>): File =
+    File(context.cacheDir, "shared").apply { mkdirs() }
+        .resolve("mileage-trips-${LocalDate.now()}.csv")
+        .apply { writeText(buildCsv(context, trips), Charsets.UTF_8) }
 
 /** Builds the CSV body for [trips], in chronological order. */
 private fun buildCsv(context: Context, trips: List<Trip>): String {
