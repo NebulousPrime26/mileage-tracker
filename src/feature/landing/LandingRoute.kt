@@ -20,7 +20,11 @@ import com.nebulousprime26.mileage_tracker.feature.backup.BackupState
 import com.nebulousprime26.mileage_tracker.feature.backup.BackupViewModel
 import com.nebulousprime26.mileage_tracker.feature.backup.CsvDestination
 import com.nebulousprime26.mileage_tracker.feature.backup.ui.BackupScreen
+import com.nebulousprime26.mileage_tracker.feature.backup.ui.BackupSheet
+import com.nebulousprime26.mileage_tracker.feature.backup.ui.BackupTask
 import com.nebulousprime26.mileage_tracker.feature.backup.ui.ShareSheet
+
+private enum class LandingSheet { Share, Backup }
 
 @Composable
 fun LandingRoute(
@@ -33,14 +37,15 @@ fun LandingRoute(
     val backupState by backupViewModel.backupState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    var showBackup by rememberSaveable { mutableStateOf(false) }
-    if (showBackup) {
-        BackupScreen(backupViewModel, onExit = { showBackup = false })
+    var backupTask by rememberSaveable { mutableStateOf<BackupTask?>(null) }
+    val task = backupTask
+    if (task != null) {
+        BackupScreen(task, backupViewModel, onExit = { backupTask = null })
         return
     }
 
     var pendingCsv by rememberSaveable { mutableStateOf<Uri?>(null) }
-    var showShare by rememberSaveable { mutableStateOf(false) }
+    var sheet by rememberSaveable { mutableStateOf<LandingSheet?>(null) }
     val savePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { destination ->
@@ -57,21 +62,34 @@ fun LandingRoute(
         shareError = (backupState as? BackupState.Failed)?.message,
         onBackup = {
             backupViewModel.dismissBackupState()
-            showBackup = true
+            sheet = LandingSheet.Backup
         },
-        onShare = { showShare = true },
+        onShare = { sheet = LandingSheet.Share },
     )
 
-    if (showShare) {
-        fun select(destination: CsvDestination) {
-            showShare = false
-            backupViewModel.shareTripsAsCsv(destination)
-        }
-        ShareSheet(
+    fun select(destination: CsvDestination) {
+        sheet = null
+        backupViewModel.shareTripsAsCsv(destination)
+    }
+    when (sheet) {
+        LandingSheet.Share -> ShareSheet(
             onShare = { select(CsvDestination.App) },
             onSave = { select(CsvDestination.Folder) },
-            onDismiss = { showShare = false },
+            onDismiss = { sheet = null },
         )
+        LandingSheet.Backup -> BackupSheet(
+            onCreate = {
+                sheet = null
+                backupTask = BackupTask.Create
+                backupViewModel.exportTrips()
+            },
+            onRestore = {
+                sheet = null
+                backupTask = BackupTask.Restore
+            },
+            onDismiss = { sheet = null },
+        )
+        null -> Unit
     }
 
     LaunchedEffect(backupState) {

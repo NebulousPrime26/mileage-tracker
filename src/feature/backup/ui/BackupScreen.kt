@@ -23,11 +23,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -55,18 +52,20 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.core.ui.ActionListRow
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.feature.backup.BackupState
 import com.nebulousprime26.mileage_tracker.feature.backup.BackupViewModel
 
-private enum class BackupTask { Create, Restore }
+internal enum class BackupTask { Create, Restore }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun BackupScreen(viewModel: BackupViewModel, onExit: () -> Unit) {
+internal fun BackupScreen(
+    task: BackupTask,
+    viewModel: BackupViewModel,
+    onExit: () -> Unit,
+) {
     val state by viewModel.backupState.collectAsStateWithLifecycle()
-    var task by rememberSaveable { mutableStateOf<BackupTask?>(null) }
     val context = LocalContext.current
     val file = when (val current = state) {
         is BackupState.ImportAwaitingKey -> current
@@ -79,12 +78,12 @@ internal fun BackupScreen(viewModel: BackupViewModel, onExit: () -> Unit) {
     fun back() {
         if (busy) return
         viewModel.dismissBackupState()
-        if (task == null) onExit() else task = null
+        onExit()
     }
     BackHandler { back() }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.beginImport(uri)
+        if (uri != null) viewModel.beginImport(uri) else if (file == null) back()
     }
     fun chooseFile() {
         actionError = null
@@ -92,6 +91,13 @@ internal fun BackupScreen(viewModel: BackupViewModel, onExit: () -> Unit) {
             picker.launch(arrayOf("*/*"))
         } catch (e: ActivityNotFoundException) {
             actionError = R.string.backup_no_picker
+        }
+    }
+    var needsInitialPicker by rememberSaveable { mutableStateOf(task == BackupTask.Restore && state == BackupState.Idle) }
+    LaunchedEffect(Unit) {
+        if (needsInitialPicker) {
+            needsInitialPicker = false
+            chooseFile()
         }
     }
     val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
@@ -106,7 +112,7 @@ internal fun BackupScreen(viewModel: BackupViewModel, onExit: () -> Unit) {
         }
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         viewModel.dismissBackupState()
-        task = null
+        onExit()
     }
 
     Scaffold(topBar = {
@@ -114,7 +120,6 @@ internal fun BackupScreen(viewModel: BackupViewModel, onExit: () -> Unit) {
             title = { Text(stringResource(when (task) {
                 BackupTask.Create -> R.string.create_backup
                 BackupTask.Restore -> R.string.restore_backup
-                null -> R.string.landing_backup
             })) },
             navigationIcon = {
                 IconButton(onClick = ::back, enabled = !busy) {
@@ -128,21 +133,6 @@ internal fun BackupScreen(viewModel: BackupViewModel, onExit: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             when (task) {
-                null -> Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Column {
-                        ActionListRow(stringResource(R.string.create_backup), stringResource(R.string.create_backup_description),
-                            Icons.Filled.Add, onClick = {
-                                task = BackupTask.Create
-                                viewModel.exportTrips()
-                            })
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                        ActionListRow(stringResource(R.string.restore_backup), stringResource(R.string.restore_backup_description),
-                            Icons.Filled.Refresh, onClick = {
-                                task = BackupTask.Restore
-                                chooseFile()
-                            })
-                    }
-                }
                 BackupTask.Create -> {
                     val preview = state as? BackupState.ExportPreview
                     if (preview != null) {
