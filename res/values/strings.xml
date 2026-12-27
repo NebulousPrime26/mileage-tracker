@@ -2,7 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Mileage</string>
-    <string name="version_format">Version %1$s</string>
+    <string name="landing_release_notes">Version %1$s · Release notes</string>
 
     <!-- Common -->
     <string name="common_back">Back</string>
@@ -12,9 +12,20 @@
     <!-- Landing -->
     <string name="landing_continue">Continue</string>
     <string name="landing_settings">Settings</string>
-    <string name="landing_import">Import</string>
-    <string name="landing_export">Export</string>
     <string name="landing_share">Share</string>
+    <string name="share_description">Save or send your trips as a CSV</string>
+    <string name="landing_backup">Backup</string>
+    <string name="backup_description">Create or restore an encrypted backup</string>
+    <string name="csv_share_title">Share trip CSV</string>
+    <string name="csv_share_to_app">Send CSV to an app</string>
+    <string name="csv_save_to_folder">Save CSV to folder</string>
+    <string name="csv_folder_description">Choose a folder and filename</string>
+    <string name="csv_app_description">Send your trip report by email or in a message</string>
+    <string name="csv_saved">CSV saved to the selected location.</string>
+    <string name="csv_error_source">The prepared CSV is no longer available. Tap Share to try again.</string>
+    <string name="csv_error_save">Could not write the CSV. Try another location.</string>
+    <string name="csv_error_no_picker">No document picker is available to choose a folder.</string>
+    <string name="csv_error_no_share_app">No app is available to share the CSV.</string>
 
     <!-- Trips screen -->
     <string name="trips_title">Trips</string>
@@ -152,27 +163,34 @@
     <string name="update_installed">Update installed. Reopen Mileage to use the new version.</string>
     <string name="update_failed">Update failed: %1$s</string>
 
-    <!-- Backup dialogs -->
-    <string name="export_key_title">Save your encryption key</string>
-    <string name="export_key_warning">This key won\'t be shown again. Write it down to import this backup later.</string>
+    <!-- Backup -->
+    <string name="create_backup">Create backup</string>
+    <string name="create_backup_description">Save an encrypted copy of all your trips to Downloads</string>
+    <string name="restore_backup">Restore backup</string>
+    <string name="restore_backup_description">Choose a backup file and unlock it with its recovery key</string>
+    <string name="save_to_downloads">Save backup to Downloads</string>
+    <string name="choose_backup_file">Choose backup file</string>
+    <string name="backup_no_picker">No file picker is available.</string>
+    <string name="backup_downloads_permission">Storage access is needed to save to Downloads on this Android version</string>
+    <string name="selected_backup">Selected backup</string>
+    <string name="change_file">Change file</string>
+    <string name="recovery_key">Recovery key</string>
+    <string name="copy_key">Copy key</string>
+    <string name="paste_key">Paste key</string>
+    <string name="no_key_to_paste">No text to paste. Copy your recovery key first.</string>
+    <string name="review_restore">Review restore</string>
+    <string name="export_key_warning">Keep this recovery key somewhere safe before saving. You will need it to restore this backup, and it will not be shown again.</string>
     <string name="export_key_copied">Copied to clipboard.</string>
-    <string name="export_key_backup_will_be">Backup will be saved as %1$s.</string>
-    <string name="export_key_understand">I understand</string>
-    <string name="export_done_title">Backup saved</string>
+    <string name="export_key_backup_will_be">Backup will be saved as %1$s</string>
     <string name="export_done_message">Saved to Downloads as %1$s.</string>
-    <string name="import_key_title">Enter encryption key</string>
-    <string name="import_key_message">Paste or type the key that was shown when this backup was created.</string>
-    <string name="import_key_label">Key</string>
-    <string name="import_key_placeholder">A3F2 B19C 4D7E …</string>
-    <string name="import_key_error">Key must be 64 hex characters</string>
-    <string name="import_key_continue">Continue</string>
+    <string name="import_key_message">Paste or type the key that was shown when this backup was created</string>
     <string name="import_confirm_title">Replace all trips?</string>
-    <string name="import_confirm_message">All existing trips will be deleted and replaced by the backup. This cannot be undone.</string>
-    <string name="import_confirm_action">Replace and import</string>
-    <string name="import_done_title">Import complete</string>
-    <string name="import_done_one">1 trip was imported.</string>
-    <string name="import_done_many">%1$d trips were imported.</string>
-    <string name="backup_error_title">Backup failed</string>
+    <string name="import_confirm_message">Trips on this device: %1$d\nTrips in this backup: %2$d\n\nReplace all trips on this device with the backup? This cannot be undone.</string>
+    <string name="import_confirm_action">Replace trips</string>
+    <plurals name="trips_restored">
+        <item quantity="one">%1$d trip restored.</item>
+        <item quantity="other">%1$d trips restored.</item>
+    </plurals>
 
     <!-- CSV export -->
     <string name="csv_header_ride">Ride #</string>
@@ -204,7 +222,6 @@
 
     <!-- Changelog -->
     <string name="changelog_title">What\'s New</string>
-    <string name="changelog_button">Full changelog</string>
     <string name="changelog_dismiss">Got it</string>
     <string name="changelog_close">Close</string>
 
