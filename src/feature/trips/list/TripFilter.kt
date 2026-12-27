@@ -29,17 +29,19 @@ internal data class TripFilterSpec(
     val isActive: Boolean get() = activeCount != 0
 }
 
-internal fun List<Trip>.applyFilter(spec: TripFilterSpec): List<Trip> = filter { trip ->
-    (!spec.hideDrafts || !trip.isDraft) &&
-        (spec.startDateFrom == null || trip.startDate >= spec.startDateFrom) &&
-        (spec.startDateTo == null || trip.startDate <= spec.startDateTo) &&
+internal fun List<Trip>.applyFilter(spec: TripFilterSpec): List<Trip> =
+    if (!spec.isActive) this else filter { it.matches(spec) }
+
+private fun Trip.matches(spec: TripFilterSpec): Boolean =
+    (!spec.hideDrafts || !isDraft) &&
+        (spec.startDateFrom == null || startDate >= spec.startDateFrom) &&
+        (spec.startDateTo == null || startDate <= spec.startDateTo) &&
         (spec.startPostalContains.isBlank() ||
-            trip.startPostalCode.contains(spec.startPostalContains, ignoreCase = true)) &&
+            startPostalCode.contains(spec.startPostalContains, ignoreCase = true)) &&
         (spec.endPostalContains.isBlank() ||
-            trip.endPostalCode.contains(spec.endPostalContains, ignoreCase = true)) &&
+            endPostalCode.contains(spec.endPostalContains, ignoreCase = true)) &&
         (spec.licensePlateContains.isBlank() ||
-            trip.licensePlate.contains(spec.licensePlateContains, ignoreCase = true)) &&
-        (spec.minDistanceKm == null || trip.distance >= spec.minDistanceKm) &&
-        (spec.maxDistanceKm == null || trip.distance <= spec.maxDistanceKm) &&
-        (spec.privateOnly == null || trip.isPrivate == spec.privateOnly)
-}
+            licensePlate.contains(spec.licensePlateContains, ignoreCase = true)) &&
+        (spec.minDistanceKm == null || distance >= spec.minDistanceKm) &&
+        (spec.maxDistanceKm == null || distance <= spec.maxDistanceKm) &&
+        (spec.privateOnly == null || isPrivate == spec.privateOnly)

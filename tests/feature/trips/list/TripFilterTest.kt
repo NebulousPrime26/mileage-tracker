@@ -3,6 +3,7 @@ package com.nebulousprime26.mileage_tracker.feature.trips.list
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 class TripFilterTest {
     @Test
@@ -78,7 +79,7 @@ class TripFilterTest {
         val businessDraft = trip(id = 4L, isDraft = true)
         val trips = listOf(privateTrip, privateDraft, businessTrip, businessDraft)
 
-        assertEquals(trips, trips.applyFilter(TripFilterSpec()))
+        assertSame(trips, trips.applyFilter(TripFilterSpec()))
         assertEquals(
             listOf(privateTrip, businessTrip),
             trips.applyFilter(TripFilterSpec(hideDrafts = true)),
