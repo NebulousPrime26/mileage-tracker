@@ -13,6 +13,9 @@ interface TripDao {
     @Query("SELECT * FROM trips ORDER BY startDate DESC, id DESC")
     fun getAll(): Flow<List<Trip>>
 
+    @Query("SELECT COUNT(*) FROM trips")
+    suspend fun countTrips(): Int
+
     @Query("SELECT * FROM trips WHERE id = :id")
     fun getById(id: Long): Flow<Trip?>
 

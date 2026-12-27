@@ -11,6 +11,8 @@ import com.nebulousprime26.mileage_tracker.R
 
 @Composable
 fun ImportConfirmDialog(
+    existingCount: Int,
+    backupCount: Int,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -19,7 +21,7 @@ fun ImportConfirmDialog(
         title = { Text(stringResource(R.string.import_confirm_title)) },
         text = {
             Text(
-                text = stringResource(R.string.import_confirm_message),
+                text = stringResource(R.string.import_confirm_message, existingCount, backupCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
