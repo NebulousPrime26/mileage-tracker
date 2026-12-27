@@ -157,7 +157,7 @@
     <string name="update_later">Later</string>
     <string name="update_download">Download update</string>
     <string name="update_cancel_download">Cancel download</string>
-    <string name="update_discard_close">Delete download and close</string>
+    <string name="update_discard_close">Close</string>
     <string name="update_discarding">Deleting the download…</string>
     <string name="update_discard_failed">Mileage could not delete the downloaded update. Try again.</string>
     <string name="update_downloading">Downloading and verifying update: %1$d%%</string>
