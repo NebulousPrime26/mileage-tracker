@@ -20,7 +20,7 @@
     <string name="csv_share_to_app">CSV delen met een app</string>
     <string name="csv_save_to_folder">CSV opslaan in een map</string>
     <string name="csv_folder_description">Kies een map en bestandsnaam</string>
-    <string name="csv_app_description">Open het deelmenu van Android</string>
+    <string name="csv_app_description">Verstuur je rittenoverzicht per e-mail of in een bericht</string>
     <string name="csv_saved">Het CSV-bestand is opgeslagen op de gekozen locatie.</string>
     <string name="csv_error_source">Het CSV-bestand is niet meer beschikbaar. Tik op Delen om het opnieuw te proberen.</string>
     <string name="csv_error_save">Het CSV-bestand kon niet worden opgeslagen. Probeer een andere locatie.</string>
