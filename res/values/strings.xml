@@ -2,7 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Mileage</string>
-    <string name="version_format">Version %1$s</string>
+    <string name="landing_release_notes">Version %1$s · Release notes</string>
 
     <!-- Common -->
     <string name="common_back">Back</string>
@@ -222,7 +222,6 @@
 
     <!-- Changelog -->
     <string name="changelog_title">What\'s New</string>
-    <string name="changelog_button">Full changelog</string>
     <string name="changelog_dismiss">Got it</string>
     <string name="changelog_close">Close</string>
 

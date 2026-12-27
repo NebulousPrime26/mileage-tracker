@@ -12,6 +12,8 @@ This project was written entirely with AI assistance for prototyping and the ini
 
 ## Features
 
+On the landing page, **Continue** opens the trip log and **Settings** sits beside it (or just below when space is tight). Tap **Version · Release notes** beneath the app name to read the full changelog.
+
 - **Trip log** — record each trip with start and end date-time, postal codes, odometer readings, license plate, and notes. Mark trips as private or business.
 - **Auto-fill** — new trips default to where the last one finished: start postal code, odometer reading, and license plate carry over. Optionally assume a return leg and pre-fill the end postal code too.
 - **Drafts** — save an incomplete trip and finish it later. Drafts are marked in the list and excluded from the auto-fill defaults.
