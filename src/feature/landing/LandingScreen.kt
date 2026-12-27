@@ -3,8 +3,10 @@ package com.nebulousprime26.mileage_tracker.feature.landing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +49,7 @@ fun LandingScreen(
     shareError: String?,
     onBackup: () -> Unit,
     onShare: () -> Unit,
+    updateAction: @Composable (enabled: Boolean) -> Unit,
 ) {
     val changelogState by viewModel.changelog.collectAsStateWithLifecycle()
 
@@ -89,7 +92,7 @@ fun LandingScreen(
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         TextButton(onClick = viewModel::closeFullChangelog) {
-                            Text(stringResource(R.string.changelog_close))
+                            Text(stringResource(R.string.common_close))
                         }
                     }
                     ChangelogContent(
@@ -179,7 +182,8 @@ fun LandingScreen(
                 if (shareError != null) {
                     Text(shareError, modifier = Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error)
                 }
-
+                Spacer(Modifier.height(16.dp))
+                updateAction(!busy)
             }
         }
     }

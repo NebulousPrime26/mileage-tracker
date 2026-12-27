@@ -7,6 +7,7 @@
     <!-- Common -->
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
     <string name="common_ok">OK</string>
 
     <!-- Landing -->
@@ -144,7 +145,7 @@
     <!-- App updates -->
     <string name="update_title">App updates</string>
     <string name="update_automatic_checks">Automatic update checks</string>
-    <string name="update_automatic_checks_description">Check for updates over Wi-Fi when opening the app. Manual updates remain available when turned off.</string>
+    <string name="update_automatic_checks_description">Check over Wi-Fi when opening Mileage. You can always check manually from the landing page</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_up_to_date">You are using the latest stable version.</string>
@@ -152,6 +153,7 @@
     <string name="update_view">Open App updates</string>
     <string name="update_later">Later</string>
     <string name="update_download">Download update</string>
+    <string name="update_cancel_download">Cancel download</string>
     <string name="update_downloading">Downloading and verifying update: %1$d%%</string>
     <string name="update_ready">Version %1$s is ready to install.</string>
     <string name="update_install">Install update</string>
@@ -223,7 +225,6 @@
     <!-- Changelog -->
     <string name="changelog_title">What\'s New</string>
     <string name="changelog_dismiss">Got it</string>
-    <string name="changelog_close">Close</string>
 
     <!-- Changelog Section -->
     <string name="changelog_section_added">Added</string>

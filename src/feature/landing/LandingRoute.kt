@@ -33,6 +33,7 @@ fun LandingRoute(
     backupViewModel: BackupViewModel = viewModel(),
     onContinue: () -> Unit,
     onSettings: () -> Unit,
+    updateAction: @Composable (enabled: Boolean) -> Unit,
 ) {
     val backupState by backupViewModel.backupState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -58,6 +59,7 @@ fun LandingRoute(
         viewModel = viewModel,
         onContinue = onContinue,
         onSettings = onSettings,
+        updateAction = updateAction,
         busy = backupState is BackupState.Working || backupState is BackupState.CsvReady,
         shareError = (backupState as? BackupState.Failed)?.message,
         onBackup = {

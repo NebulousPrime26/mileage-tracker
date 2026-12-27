@@ -22,7 +22,7 @@ On the landing page, **Continue** opens the trip log and **Settings** sits besid
 - **Statistics** — line charts and a yearly table showing mileage or travel time, split into private, business, and total. Filter by date range, and switch between per-period and cumulative (mileage) or per-trip average (time).
 - **Encrypted storage** — the trip database is encrypted with SQLCipher, and the key is wrapped by the Android Keystore so it never exists in plaintext on disk.
 - **Settings** — theme (system / light / dark), layout positions, and behaviour toggles for the auto-fill features.
-- **App updates** — check for the latest stable GitHub release from Settings, view its release notes, and download and install it with Android confirmation. Downloads are checked against the release metadata for size, SHA-256, application ID, and version.
+- **App updates** — tap **Check for updates** below **Backup** on the landing page to check for the latest stable GitHub release, view its notes, and download and install it with Android confirmation. Downloads are checked against the release metadata for size, SHA-256, application ID, and version.
 
 ## Responsive layouts
 
@@ -55,7 +55,7 @@ repeat the startup check.
 Turn it off to disable startup checks; the choice is saved for future launches.
 Manual checks, downloads, and installation remain available.
 
-In **Settings → App updates**, tap **Check for updates**, then **Download update**.
+On the landing page, tap **Check for updates** below **Backup**, then **Download update** if a release is available.
 Downloads can be cancelled. After verification, tap **Install update**. On the first
 update, allow Mileage to install apps in Android settings, then return to Mileage
 and confirm installation in the Android installer. If permission is denied, the
@@ -67,8 +67,8 @@ workflow. Android enforces that the update uses the same signing identity as the
 installed app; an incompatible signature or a cancelled installation is reported
 as an update failure. Existing trips and settings are preserved by an in-place
 update. No scheduled background checks, automatic downloads, or unattended
-installations are performed. Manual checks remain available in Settings and
-report errors there.
+installations are performed. Closing the update dialog does not cancel a download;
+tap **Open App updates** on the landing page to return to its progress.
 
 ## Code layout
 
