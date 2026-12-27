@@ -14,8 +14,8 @@ import com.nebulousprime26.mileage_tracker.feature.stats.model.YearlyStats
 import com.nebulousprime26.mileage_tracker.data.database.TripDao
 import com.nebulousprime26.mileage_tracker.data.database.DatabaseProvider
 
-class StatsViewModel(app: Application) : AndroidViewModel(app) {
-    private val dao: TripDao = DatabaseProvider.getInstance(app).tripDao()
+class StatsViewModel internal constructor(app: Application, dao: TripDao) : AndroidViewModel(app) {
+    constructor(app: Application) : this(app, DatabaseProvider.getInstance(app).tripDao())
 
     private val _filterStart = MutableStateFlow<Long?>(null)
     private val _filterEnd = MutableStateFlow<Long?>(null)
