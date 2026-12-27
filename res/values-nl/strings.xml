@@ -156,6 +156,9 @@
     <string name="update_later">Later</string>
     <string name="update_download">Update downloaden</string>
     <string name="update_cancel_download">Download annuleren</string>
+    <string name="update_discard_close">Download verwijderen en sluiten</string>
+    <string name="update_discarding">Download wordt verwijderd…</string>
+    <string name="update_discard_failed">Mileage kon de gedownloade update niet verwijderen. Probeer het opnieuw.</string>
     <string name="update_downloading">Update downloaden en controleren: %1$d%%</string>
     <string name="update_ready">Versie %1$s is klaar om te installeren.</string>
     <string name="update_install">Update installeren</string>

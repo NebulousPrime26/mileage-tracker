@@ -29,7 +29,13 @@ data class UpdateRelease(
 data class DownloadedUpdate(
     val release: UpdateRelease,
     val apk: File,
-)
+) {
+    internal suspend fun discard(): Unit = withContext(Dispatchers.IO) {
+        if (!apk.delete() && apk.exists()) {
+            throw IOException("Could not remove the downloaded update")
+        }
+    }
+}
 
 class UpdateRepository(context: Context) {
     private val app = context.applicationContext

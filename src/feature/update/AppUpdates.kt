@@ -97,6 +97,9 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
                     is UpdateState.Ready ->
                         Text(stringResource(R.string.update_ready, current.update.release.versionName))
                     is UpdateState.InstallPermissionRequired -> Text(stringResource(R.string.update_permission_required))
+                    is UpdateState.Discarding -> Text(stringResource(R.string.update_discarding))
+                    is UpdateState.DiscardFailed ->
+                        Text(stringResource(R.string.update_discard_failed), color = MaterialTheme.colorScheme.error)
                     UpdateState.Installing -> {
                         Text(stringResource(R.string.update_installing))
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -128,17 +131,24 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
                 is UpdateState.Ready -> TextButton(onClick = viewModel::install) {
                     Text(stringResource(R.string.update_install))
                 }
+                is UpdateState.DiscardFailed -> TextButton(onClick = viewModel::discardPendingDownload) {
+                    Text(stringResource(R.string.update_retry))
+                }
                 is UpdateState.InstallPermissionRequired -> TextButton(onClick = {
                     launchExternalAction { permissionLauncher.launch(viewModel.installPermissionIntent()) }
                 }) { Text(stringResource(R.string.update_allow_installation)) }
                 is UpdateState.ConfirmationRequired -> TextButton(onClick = {
                     launchExternalAction { context.startActivity(Intent(current.intent)) }
                 }) { Text(stringResource(R.string.update_confirm)) }
-                UpdateState.Checking, UpdateState.UpToDate, UpdateState.Installing, UpdateState.Installed -> Unit
+                UpdateState.Checking, UpdateState.UpToDate, is UpdateState.Discarding,
+                UpdateState.Installing, UpdateState.Installed -> Unit
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) }
+            TextButton(onClick = onDismiss) {
+                val label = if (current.downloadToDiscard != null) R.string.update_discard_close else R.string.common_close
+                Text(stringResource(label))
+            }
         },
     )
 }

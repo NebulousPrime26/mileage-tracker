@@ -36,6 +36,9 @@ sealed interface UpdateState {
     data class InstallPermissionRequired(
         val update: DownloadedUpdate,
     ) : UpdateState
+
+    data class Discarding(val update: DownloadedUpdate) : UpdateState
+    data class DiscardFailed(val update: DownloadedUpdate) : UpdateState
     
     object Installing : UpdateState
     
@@ -49,6 +52,14 @@ sealed interface UpdateState {
         val diagnostic: String,
     ) : UpdateState
 }
+
+internal val UpdateState.downloadToDiscard: DownloadedUpdate?
+    get() = when (this) {
+        is UpdateState.Ready -> update
+        is UpdateState.InstallPermissionRequired -> update
+        is UpdateState.DiscardFailed -> update
+        else -> null
+    }
 
 class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = UpdateRepository(app)
@@ -172,6 +183,15 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
         operation?.cancel()
     }
+
+    fun discardPendingDownload() {
+        val current = _state.value
+        val update = current.downloadToDiscard ?: return
+        runOperation(initial = UpdateState.Discarding(update), onCancelled = current) {
+            update.discard()
+            _state.value = UpdateState.Available(update.release)
+        }
+    }
     
     fun installPermissionIntent(): Intent = installer.permissionIntent()
     
@@ -249,9 +269,12 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     
     private fun reportFailure(error: Exception) {
         Log.e(TAG, "Update operation failed", error)
-        _state.value = UpdateState.Failed(
-            error.message ?: "Update operation failed"
-        )
+        val current = _state.value
+        _state.value = if (current is UpdateState.Discarding) {
+            UpdateState.DiscardFailed(current.update)
+        } else {
+            UpdateState.Failed(error.message ?: "Update operation failed")
+        }
     }
     
     private companion object {
