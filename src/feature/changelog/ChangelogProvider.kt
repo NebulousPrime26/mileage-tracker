@@ -18,11 +18,16 @@ class ChangelogProvider(
             .bufferedReader()
             .use { it.readText() }
 
-        val labels = buildLabelToKindMap(localized)
-        val titles = buildKindToTitleMap(localized)
-
-        return ChangelogParser.parse(markdown, labels, titles)
+        return parse(markdown, localized)
     }
+
+    internal fun parseVersion(markdown: String, version: String): ChangelogRelease? =
+        parse(markdown, localizedContext()).firstOrNull { release ->
+            release.version == version && release.sections.any { it.items.isNotEmpty() }
+        }
+
+    private fun parse(markdown: String, localized: Context): List<ChangelogRelease> =
+        ChangelogParser.parse(markdown, buildLabelToKindMap(localized), buildKindToTitleMap(localized))
 
     private fun localizedContext(): Context {
         val locale = resolveEffectiveLocale() ?: return baseContext
