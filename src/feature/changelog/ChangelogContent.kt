@@ -62,7 +62,7 @@ fun ChangelogContent(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChangelogReleaseBlock(release: ChangelogRelease) {
+internal fun ChangelogReleaseBlock(release: ChangelogRelease) {
     Column(modifier = Modifier.fillMaxWidth()) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),

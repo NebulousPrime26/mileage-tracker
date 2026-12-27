@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nebulousprime26.mileage_tracker.data.preferences.SettingsRepository
+import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogRelease
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -20,6 +21,8 @@ import java.io.IOException
 sealed interface UpdateState {
     object Idle : UpdateState
     object Checking : UpdateState
+    object NoInternet : UpdateState
+    object CheckFailed : UpdateState
     object UpToDate : UpdateState
     
     data class Available(val release: UpdateRelease) : UpdateState
@@ -34,6 +37,9 @@ sealed interface UpdateState {
     data class InstallPermissionRequired(
         val update: DownloadedUpdate,
     ) : UpdateState
+
+    data class Discarding(val update: DownloadedUpdate) : UpdateState
+    data class DiscardFailed(val update: DownloadedUpdate) : UpdateState
     
     object Installing : UpdateState
     
@@ -47,6 +53,14 @@ sealed interface UpdateState {
         val diagnostic: String,
     ) : UpdateState
 }
+
+internal val UpdateState.downloadToDiscard: DownloadedUpdate?
+    get() = when (this) {
+        is UpdateState.Ready -> update
+        is UpdateState.InstallPermissionRequired -> update
+        is UpdateState.DiscardFailed -> update
+        else -> null
+    }
 
 class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = UpdateRepository(app)
@@ -92,12 +106,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 if (!settings.automaticUpdateChecks.first()) return@launch
 
-                val connectivity = getApplication<Application>()
-                    .getSystemService(ConnectivityManager::class.java)
-                val capabilities = connectivity.getNetworkCapabilities(
-                    connectivity.activeNetwork
-                )
-                if (!capabilities.hasWifiInternet()) return@launch
+                if (!activeNetworkCapabilities().hasWifiInternet()) return@launch
 
                 val release = repository.checkForUpdate()
                 ensureActive()
@@ -116,6 +125,17 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissStartupUpdate() {
         _startupUpdate.value = null
     }
+
+    internal suspend fun loadReleaseNotes(release: UpdateRelease, language: String): Result<ChangelogRelease> =
+        try {
+            Result.success(repository.loadReleaseNotes(release, language))
+        } catch (e: IOException) {
+            Log.w(TAG, "Unable to load release notes for ${release.tagName} ($language)", e)
+            Result.failure(e)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Release notes request was not permitted", e)
+            Result.failure(e)
+        }
     
     fun checkForUpdate() {
         startupCheck?.cancel()
@@ -124,15 +144,30 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             initial = UpdateState.Checking,
             onCancelled = UpdateState.Idle,
         ) {
-            val release = repository.checkForUpdate()
-            
-            _state.value = if (release == null) {
-                UpdateState.UpToDate
-            } else {
-                UpdateState.Available(release)
+            _state.value = try {
+                manualCheckResult()
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Manual update check was not permitted", e)
+                UpdateState.CheckFailed
             }
         }
+    }
 
+    private fun activeNetworkCapabilities(): NetworkCapabilities? {
+        val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java) ?: return null
+        return connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+    }
+
+    private suspend fun manualCheckResult(): UpdateState {
+        if (!activeNetworkCapabilities().hasValidatedInternet()) return UpdateState.NoInternet
+
+        return try {
+            val release = repository.checkForUpdate()
+            if (release == null) UpdateState.UpToDate else UpdateState.Available(release)
+        } catch (e: IOException) {
+            Log.w(TAG, "Manual update check failed", e)
+            if (activeNetworkCapabilities().hasValidatedInternet()) UpdateState.CheckFailed else UpdateState.NoInternet
+        }
     }
     
     fun download() {
@@ -159,6 +194,15 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             "No update download is running"
         }
         operation?.cancel()
+    }
+
+    fun discardPendingDownload() {
+        val current = _state.value
+        val update = current.downloadToDiscard ?: return
+        runOperation(initial = UpdateState.Discarding(update), onCancelled = current) {
+            update.discard()
+            _state.value = UpdateState.Available(update.release)
+        }
     }
     
     fun installPermissionIntent(): Intent = installer.permissionIntent()
@@ -237,9 +281,12 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     
     private fun reportFailure(error: Exception) {
         Log.e(TAG, "Update operation failed", error)
-        _state.value = UpdateState.Failed(
-            error.message ?: "Update operation failed"
-        )
+        val current = _state.value
+        _state.value = if (current is UpdateState.Discarding) {
+            UpdateState.DiscardFailed(current.update)
+        } else {
+            UpdateState.Failed(error.message ?: "Update operation failed")
+        }
     }
     
     private companion object {
@@ -247,9 +294,13 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     }
 }
 
+internal fun NetworkCapabilities?.hasValidatedInternet(): Boolean =
+    this != null &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+
 internal fun NetworkCapabilities?.hasWifiInternet(): Boolean =
     this != null &&
         hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
         !hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
-        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-        hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        hasValidatedInternet()

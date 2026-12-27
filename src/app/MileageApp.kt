@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.core.os.LocaleListCompat
@@ -24,6 +25,8 @@ import com.nebulousprime26.mileage_tracker.feature.settings.SettingsViewModel
 import com.nebulousprime26.mileage_tracker.feature.stats.StatsRoute
 import com.nebulousprime26.mileage_tracker.feature.trips.entry.TripEntryRoute
 import com.nebulousprime26.mileage_tracker.feature.trips.list.TripsRoute
+import com.nebulousprime26.mileage_tracker.feature.update.AppUpdateDialog
+import com.nebulousprime26.mileage_tracker.feature.update.LandingUpdateButton
 import com.nebulousprime26.mileage_tracker.feature.update.UpdateViewModel
 
 @Composable
@@ -56,6 +59,7 @@ fun MileageApp(
     AppTheme(theme = theme) {
         var screen by remember { mutableStateOf(Screen.Landing) }
         var editingTrip by remember { mutableStateOf<Trip?>(null) }
+        var showUpdates by rememberSaveable { mutableStateOf(false) }
 
         startupUpdate?.let { release ->
             AlertDialog(
@@ -67,7 +71,7 @@ fun MileageApp(
                 confirmButton = {
                     TextButton(onClick = {
                         updateVm.dismissStartupUpdate()
-                        screen = Screen.Settings
+                        showUpdates = true
                     }) {
                         Text(stringResource(R.string.update_view))
                     }
@@ -78,6 +82,13 @@ fun MileageApp(
                     }
                 },
             )
+        }
+
+        if (showUpdates) {
+            AppUpdateDialog(viewModel = updateVm, onDismiss = {
+                updateVm.discardPendingDownload()
+                showUpdates = false
+            })
         }
 
         BackHandler(enabled = screen != Screen.Landing) {
@@ -104,6 +115,9 @@ fun MileageApp(
                 versionName = versionName,
                 onContinue = { screen = Screen.Trips },
                 onSettings = { screen = Screen.Settings },
+                updateAction = { enabled ->
+                    LandingUpdateButton(updateVm, enabled, onOpen = { showUpdates = true })
+                },
             )
 
             Screen.Trips -> {

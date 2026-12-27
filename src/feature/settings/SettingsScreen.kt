@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
-import com.nebulousprime26.mileage_tracker.feature.update.UpdateSettings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,10 +59,18 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            UpdateSettings(
-                automaticUpdateChecks = automaticUpdateChecks,
-                onAutomaticUpdateChecksChange = viewModel::setAutomaticUpdateChecks,
-            )
+            Column {
+                Text(
+                    text = stringResource(R.string.update_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                SettingToggle(
+                    title = stringResource(R.string.update_automatic_checks),
+                    explanation = null,
+                    checked = automaticUpdateChecks,
+                    onToggle = viewModel::setAutomaticUpdateChecks,
+                )
+            }
 
             HorizontalDivider()
 

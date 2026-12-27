@@ -7,6 +7,7 @@
     <!-- Common -->
     <string name="common_back">Terug</string>
     <string name="common_cancel">Annuleren</string>
+    <string name="common_close">Sluiten</string>
     <string name="common_ok">OK</string>
 
     <!-- Landing -->
@@ -143,15 +144,22 @@
 
     <!-- App updates -->
     <string name="update_title">App-updates</string>
-    <string name="update_automatic_checks">Automatisch controleren op updates</string>
-    <string name="update_automatic_checks_description">Controleer via wifi op updates bij het openen van de app. Handmatig bijwerken blijft mogelijk als dit is uitgeschakeld.</string>
+    <string name="update_automatic_checks">Controleren bij opstarten</string>
     <string name="update_check">Controleren op updates</string>
     <string name="update_checking">Controleren op updates…</string>
+    <string name="update_no_internet">Geen internetverbinding. Maak verbinding met wifi of zet mobiele data aan en probeer het opnieuw.</string>
+    <string name="update_check_failed">Mileage kan niet controleren op updates. Probeer het later opnieuw.</string>
+    <string name="update_retry">Opnieuw proberen</string>
     <string name="update_up_to_date">Je gebruikt de nieuwste stabiele versie.</string>
     <string name="update_available">Versie %1$s is beschikbaar.</string>
+    <string name="update_notes_unavailable">De versienotities zijn niet beschikbaar. Je kunt de update wel downloaden.</string>
     <string name="update_view">App-updates openen</string>
     <string name="update_later">Later</string>
     <string name="update_download">Update downloaden</string>
+    <string name="update_cancel_download">Download annuleren</string>
+    <string name="update_discard_close">Sluiten</string>
+    <string name="update_discarding">Download wordt verwijderd…</string>
+    <string name="update_discard_failed">Mileage kon de gedownloade update niet verwijderen. Probeer het opnieuw.</string>
     <string name="update_downloading">Update downloaden en controleren: %1$d%%</string>
     <string name="update_ready">Versie %1$s is klaar om te installeren.</string>
     <string name="update_install">Update installeren</string>
@@ -224,7 +232,6 @@
     <!-- Changelog -->
     <string name="changelog_title">Wat is er nieuw</string>
     <string name="changelog_dismiss">Begrepen</string>
-    <string name="changelog_close">Sluiten</string>
 
     <!-- Changelog Section -->
     <string name="changelog_section_added">Toegevoegd</string>
