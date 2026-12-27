@@ -166,34 +166,10 @@ fun TripEntryScreen(
         null
     }
 
-    val conflictingTrip: Trip? = if (
-        startMileage == null ||
-        endMileage == null ||
-        endMileage < startMileage
+    val (conflictingTrip, earlierTrip, laterTrip) = remember(
+        existingTrips, existingTrip?.id, startDateMillis, startMileage, endMileage,
     ) {
-        null
-    } else {
-        existingTrips.firstOrNull { other ->
-            other.id != existingTrip?.id &&
-                startMileage < other.endMileage &&
-                other.startMileage < endMileage
-        }
-    }
-
-    val earlierTrip: Trip? = if (startMileage == null) {
-        null
-    } else {
-        existingTrips
-            .filter { it.id != existingTrip?.id && it.startDate < startDateMillis }
-            .maxByOrNull { it.endMileage }
-    }
-
-    val laterTrip: Trip? = if (endMileage == null) {
-        null
-    } else {
-        existingTrips
-            .filter { it.id != existingTrip?.id && it.startDate > startDateMillis }
-            .minByOrNull { it.startMileage }
+        checkTripHistory(existingTrips, existingTrip?.id, startDateMillis, startMileage, endMileage)
     }
 
     val chronologyError: String? = when {
