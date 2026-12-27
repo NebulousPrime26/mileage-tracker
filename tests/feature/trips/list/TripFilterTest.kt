@@ -3,8 +3,17 @@ package com.nebulousprime26.mileage_tracker.feature.trips.list
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 class TripFilterTest {
+    @Test
+    fun `blank text is inactive but an explicit business selection counts`() {
+        val blank = TripFilterSpec(startPostalContains = "  ", licensePlateContains = "\t")
+        assertEquals(0, blank.activeCount)
+        val business = blank.copy(privateOnly = false, hideDrafts = true)
+        assertEquals(2, business.activeCount)
+    }
+
     @Test
     fun `date and distance bounds are inclusive and all apply`() {
         val trips = listOf(
@@ -70,7 +79,7 @@ class TripFilterTest {
         val businessDraft = trip(id = 4L, isDraft = true)
         val trips = listOf(privateTrip, privateDraft, businessTrip, businessDraft)
 
-        assertEquals(trips, trips.applyFilter(TripFilterSpec()))
+        assertSame(trips, trips.applyFilter(TripFilterSpec()))
         assertEquals(
             listOf(privateTrip, businessTrip),
             trips.applyFilter(TripFilterSpec(hideDrafts = true)),

@@ -13,6 +13,7 @@ import com.nebulousprime26.mileage_tracker.feature.backup.data.EncryptedBackup
 import com.nebulousprime26.mileage_tracker.feature.backup.data.TripBackup
 import com.nebulousprime26.mileage_tracker.feature.backup.data.exportDb
 import com.nebulousprime26.mileage_tracker.feature.backup.data.shareCsv
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -151,6 +152,8 @@ class BackupViewModel internal constructor(
                     return@launch
                 }
                 _shareUri.value = shareCsv(app, allTrips)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (t: Throwable) {
                 _backupState.value = BackupState.Failed(
                     resolveMessage(t, R.string.backup_error_prepare_csv)

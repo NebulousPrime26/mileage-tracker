@@ -166,34 +166,10 @@ fun TripEntryScreen(
         null
     }
 
-    val conflictingTrip: Trip? = if (
-        startMileage == null ||
-        endMileage == null ||
-        endMileage < startMileage
+    val (conflictingTrip, earlierTrip, laterTrip) = remember(
+        existingTrips, existingTrip?.id, startDateMillis, startMileage, endMileage,
     ) {
-        null
-    } else {
-        existingTrips.firstOrNull { other ->
-            other.id != existingTrip?.id &&
-                startMileage < other.endMileage &&
-                other.startMileage < endMileage
-        }
-    }
-
-    val earlierTrip: Trip? = if (startMileage == null) {
-        null
-    } else {
-        existingTrips
-            .filter { it.id != existingTrip?.id && it.startDate < startDateMillis }
-            .maxByOrNull { it.endMileage }
-    }
-
-    val laterTrip: Trip? = if (endMileage == null) {
-        null
-    } else {
-        existingTrips
-            .filter { it.id != existingTrip?.id && it.startDate > startDateMillis }
-            .minByOrNull { it.startMileage }
+        checkTripHistory(existingTrips, existingTrip?.id, startDateMillis, startMileage, endMileage)
     }
 
     val chronologyError: String? = when {
@@ -288,25 +264,23 @@ fun TripEntryScreen(
         }
     }
 
+    fun buildTrip(start: Double, end: Double, draft: Boolean) = Trip(
+        id = tripId,
+        startDate = startDateMillis,
+        endDate = endDateMillis,
+        startPostalCode = startPostalCode,
+        endPostalCode = endPostalCode,
+        licensePlate = licensePlate,
+        startMileage = start,
+        endMileage = end,
+        isPrivate = isPrivate,
+        notes = notes,
+        isDraft = draft,
+    )
+
     val draftButton: @Composable (Modifier) -> Unit = { modifier ->
         OutlinedButton(
-            onClick = {
-                onSave(
-                    Trip(
-                        id = tripId,
-                        startDate = startDateMillis,
-                        endDate = endDateMillis,
-                        startPostalCode = startPostalCode,
-                        endPostalCode = endPostalCode,
-                        licensePlate = licensePlate,
-                        startMileage = startMileage ?: 0.0,
-                        endMileage = endMileage ?: 0.0,
-                        isPrivate = isPrivate,
-                        notes = notes,
-                        isDraft = true,
-                    )
-                )
-            },
+            onClick = { onSave(buildTrip(startMileage ?: 0.0, endMileage ?: 0.0, draft = true)) },
             enabled = canSaveDraft,
             modifier = modifier,
         ) {
@@ -321,23 +295,7 @@ fun TripEntryScreen(
 
     val saveButton: @Composable (Modifier) -> Unit = { modifier ->
         Button(
-            onClick = {
-                onSave(
-                    Trip(
-                        id = tripId,
-                        startDate = startDateMillis,
-                        endDate = endDateMillis,
-                        startPostalCode = startPostalCode,
-                        endPostalCode = endPostalCode,
-                        licensePlate = licensePlate,
-                        startMileage = startMileage!!,
-                        endMileage = endMileage!!,
-                        isPrivate = isPrivate,
-                        notes = notes,
-                        isDraft = false,
-                    )
-                )
-            },
+            onClick = { onSave(buildTrip(startMileage!!, endMileage!!, draft = false)) },
             enabled = canSave,
             modifier = modifier,
         ) {

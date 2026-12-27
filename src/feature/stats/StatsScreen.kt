@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -23,7 +21,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +39,8 @@ import java.util.Locale
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.time.endOfDayLocal
 import com.nebulousprime26.mileage_tracker.core.time.startOfDayLocal
-import com.nebulousprime26.mileage_tracker.core.time.toUtcDateMillis
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
+import com.nebulousprime26.mileage_tracker.core.ui.FilterDateDialog
 import com.nebulousprime26.mileage_tracker.feature.stats.model.StatsMetric
 
 private val PrivateLight = Color(0xFF1976D2)
@@ -59,8 +56,7 @@ fun StatsScreen(
     viewModel: StatsViewModel,
     onBack: () -> Unit,
 ) {
-    val yearlyStats by viewModel.yearlyStats.collectAsStateWithLifecycle()
-    val monthlyStats by viewModel.monthlyStats.collectAsStateWithLifecycle()
+    val (yearlyStats, monthlyStats) = viewModel.summary.collectAsStateWithLifecycle().value
     val filterStart by viewModel.filterStart.collectAsStateWithLifecycle()
     val filterEnd by viewModel.filterEnd.collectAsStateWithLifecycle()
 
@@ -233,57 +229,19 @@ fun StatsScreen(
     }
 
     if (showStartPicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = filterStart?.let { toUtcDateMillis(it) }
-                ?: System.currentTimeMillis(),
+        FilterDateDialog(
+            initialLocalMillis = filterStart,
+            onDateSelected = { viewModel.setFilterStart(startOfDayLocal(it)) },
+            onDismiss = { showStartPicker = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { showStartPicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pickerState.selectedDateMillis?.let {
-                            viewModel.setFilterStart(startOfDayLocal(it))
-                        }
-                        showStartPicker = false
-                    },
-                ) { Text(stringResource(R.string.common_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showStartPicker = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-        ) {
-            DatePicker(state = pickerState)
-        }
     }
 
     if (showEndPicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = filterEnd?.let { toUtcDateMillis(it) }
-                ?: System.currentTimeMillis(),
+        FilterDateDialog(
+            initialLocalMillis = filterEnd,
+            onDateSelected = { viewModel.setFilterEnd(endOfDayLocal(it)) },
+            onDismiss = { showEndPicker = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { showEndPicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pickerState.selectedDateMillis?.let {
-                            viewModel.setFilterEnd(endOfDayLocal(it))
-                        }
-                        showEndPicker = false
-                    },
-                ) { Text(stringResource(R.string.common_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEndPicker = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-        ) {
-            DatePicker(state = pickerState)
-        }
     }
 }
 
