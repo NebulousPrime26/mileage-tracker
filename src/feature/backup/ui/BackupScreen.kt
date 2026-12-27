@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,7 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,18 +45,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.feature.backup.BackupState
 import com.nebulousprime26.mileage_tracker.feature.backup.BackupViewModel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.drop
 
 internal enum class BackupTask { Create, Restore }
 
@@ -199,38 +202,41 @@ private fun RecoveryKeyPanel(preview: BackupState.ExportPreview) {
     preview.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RestoreForm(file: BackupState.ImportAwaitingKey, onChoose: () -> Unit, onReview: (String) -> Unit) {
     val context = LocalContext.current
-    var key by remember(file.uri) { mutableStateOf("") }
-    var edited by remember(file) { mutableStateOf(false) }
-    var emptyClipboard by remember(file.uri) { mutableStateOf(false) }
-    val error = if (emptyClipboard) stringResource(R.string.no_key_to_paste) else file.error?.takeUnless { edited }
+    val key = remember(file.uri) { TextFieldState() }
+    var error by remember(file) { mutableStateOf(file.error) }
+    LaunchedEffect(file, key) {
+        snapshotFlow { key.text }.drop(1).collect { error = null }
+    }
     Text(stringResource(R.string.selected_backup), style = MaterialTheme.typography.labelLarge)
     Text(file.filename, style = MaterialTheme.typography.titleMedium)
     OutlinedButton(onClick = onChoose, enabled = !file.checking) { Text(stringResource(R.string.change_file)) }
-    OutlinedTextField(
-        value = key,
-        onValueChange = { key = it; edited = true; emptyClipboard = false },
+    OutlinedSecureTextField(
+        state = key,
         label = { Text(stringResource(R.string.recovery_key)) },
         supportingText = { Text(error ?: stringResource(R.string.import_key_message)) },
         isError = error != null,
-        singleLine = true,
         enabled = !file.checking,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        textObfuscationMode = TextObfuscationMode.Hidden,
         modifier = Modifier.fillMaxWidth(),
     )
     TextButton(onClick = {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = clipboard.primaryClip
         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
-        emptyClipboard = text.isNullOrBlank()
-        if (!text.isNullOrBlank()) { key = text; edited = true }
+        if (text.isNullOrBlank()) {
+            error = context.getString(R.string.no_key_to_paste)
+        } else {
+            key.setTextAndPlaceCursorAtEnd(text)
+            error = null
+        }
     }, enabled = !file.checking) { Text(stringResource(R.string.paste_key)) }
     Button(
-        onClick = { edited = false; emptyClipboard = false; onReview(key) },
-        enabled = key.isNotBlank() && !file.checking,
+        onClick = { error = null; onReview(key.text.toString()) },
+        enabled = key.text.isNotBlank() && !file.checking,
         modifier = Modifier.fillMaxWidth(),
     ) { Text(stringResource(R.string.review_restore)) }
 }
