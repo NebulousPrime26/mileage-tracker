@@ -1,11 +1,13 @@
 package com.nebulousprime26.mileage_tracker.feature.backup.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import androidx.annotation.StringRes
+
+import com.nebulousprime26.mileage_tracker.R
 
 @Composable
 fun BackupErrorDialog(
