@@ -68,7 +68,7 @@ installed app; an incompatible signature or a cancelled installation is reported
 as an update failure. Existing trips and settings are preserved by an in-place
 update. No scheduled background checks, automatic downloads, or unattended
 installations are performed. Closing the update dialog does not cancel a download;
-tap **Open App updates** on the landing page to return to its progress.
+tap **Check for updates** again to return to its progress without restarting the download.
 
 ## Code layout
 

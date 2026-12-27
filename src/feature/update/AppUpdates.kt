@@ -16,7 +16,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -30,7 +29,6 @@ internal fun LandingUpdateButton(
     enabled: Boolean,
     onOpen: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
     OutlinedButton(
         enabled = enabled,
         onClick = {
@@ -38,7 +36,7 @@ internal fun LandingUpdateButton(
             onOpen()
         },
     ) {
-        Text(stringResource(if (state.startsNewCheck) R.string.update_check else R.string.update_view))
+        Text(stringResource(R.string.update_check))
     }
 }
 
