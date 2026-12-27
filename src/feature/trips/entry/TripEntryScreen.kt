@@ -288,25 +288,23 @@ fun TripEntryScreen(
         }
     }
 
+    fun buildTrip(start: Double, end: Double, draft: Boolean) = Trip(
+        id = tripId,
+        startDate = startDateMillis,
+        endDate = endDateMillis,
+        startPostalCode = startPostalCode,
+        endPostalCode = endPostalCode,
+        licensePlate = licensePlate,
+        startMileage = start,
+        endMileage = end,
+        isPrivate = isPrivate,
+        notes = notes,
+        isDraft = draft,
+    )
+
     val draftButton: @Composable (Modifier) -> Unit = { modifier ->
         OutlinedButton(
-            onClick = {
-                onSave(
-                    Trip(
-                        id = tripId,
-                        startDate = startDateMillis,
-                        endDate = endDateMillis,
-                        startPostalCode = startPostalCode,
-                        endPostalCode = endPostalCode,
-                        licensePlate = licensePlate,
-                        startMileage = startMileage ?: 0.0,
-                        endMileage = endMileage ?: 0.0,
-                        isPrivate = isPrivate,
-                        notes = notes,
-                        isDraft = true,
-                    )
-                )
-            },
+            onClick = { onSave(buildTrip(startMileage ?: 0.0, endMileage ?: 0.0, draft = true)) },
             enabled = canSaveDraft,
             modifier = modifier,
         ) {
@@ -321,23 +319,7 @@ fun TripEntryScreen(
 
     val saveButton: @Composable (Modifier) -> Unit = { modifier ->
         Button(
-            onClick = {
-                onSave(
-                    Trip(
-                        id = tripId,
-                        startDate = startDateMillis,
-                        endDate = endDateMillis,
-                        startPostalCode = startPostalCode,
-                        endPostalCode = endPostalCode,
-                        licensePlate = licensePlate,
-                        startMileage = startMileage!!,
-                        endMileage = endMileage!!,
-                        isPrivate = isPrivate,
-                        notes = notes,
-                        isDraft = false,
-                    )
-                )
-            },
+            onClick = { onSave(buildTrip(startMileage!!, endMileage!!, draft = false)) },
             enabled = canSave,
             modifier = modifier,
         ) {
