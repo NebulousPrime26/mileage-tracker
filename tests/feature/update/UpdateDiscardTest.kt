@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class UpdateDiscardTest {
     @get:Rule val cache = TemporaryFolder()
-    private val release = UpdateRelease(6, "0.0.6", "", "", 1, "")
+    private val release = UpdateRelease(6, "0.0.6", "v0.0.6", "", 1, "")
 
     @Test
     fun `discard removes only the finished APK even if cleanup is repeated`() = runBlocking {

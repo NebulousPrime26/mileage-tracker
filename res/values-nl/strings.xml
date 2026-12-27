@@ -152,6 +152,7 @@
     <string name="update_retry">Opnieuw proberen</string>
     <string name="update_up_to_date">Je gebruikt de nieuwste stabiele versie.</string>
     <string name="update_available">Versie %1$s is beschikbaar.</string>
+    <string name="update_notes_unavailable">De versienotities zijn niet beschikbaar. Je kunt de update wel downloaden.</string>
     <string name="update_view">App-updates openen</string>
     <string name="update_later">Later</string>
     <string name="update_download">Update downloaden</string>

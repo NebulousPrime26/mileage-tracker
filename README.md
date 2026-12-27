@@ -56,6 +56,7 @@ Turn it off to disable startup checks; the choice is saved for future launches.
 Manual checks, downloads, and installation remain available.
 
 On the landing page, tap **Check for updates** below **Backup**, then **Download update** if a release is available.
+The dialog shows only that version’s release notes, using the same layout and language as the landing-page changelog. It reads the English or Dutch changelog from the GitHub release tag, so it can show changes not yet bundled in the installed app. If the notes are unavailable, the update can still be downloaded.
 Manual checks work over Wi-Fi or mobile data. If there is no internet connection, Mileage skips the request and lets you retry after reconnecting.
 Downloads can be cancelled. After verification, tap **Install update**. On the first
 update, allow Mileage to install apps in Android settings, then return to Mileage

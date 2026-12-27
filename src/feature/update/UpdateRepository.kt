@@ -1,7 +1,10 @@
 package com.nebulousprime26.mileage_tracker.feature.update
 
 import android.content.Context
+import android.net.Uri
 import androidx.core.content.pm.PackageInfoCompat
+import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogProvider
+import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogRelease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -20,7 +23,7 @@ import java.util.Locale
 data class UpdateRelease(
     val versionCode: Long,
     val versionName: String,
-    val releaseNotes: String,
+    val tagName: String,
     val downloadUrl: String,
     val sizeBytes: Long,
     val sha256: String,
@@ -47,6 +50,15 @@ class UpdateRepository(context: Context) {
             } catch (e: JSONException) {
                 throw IOException("Invalid release or update metadata", e)
             }
+        }
+
+    internal suspend fun loadReleaseNotes(release: UpdateRelease, language: String): ChangelogRelease =
+        withContext(Dispatchers.IO) {
+            val directory = if (language == "nl") "raw-nl" else "raw"
+            val url = "$REPO_API/contents/res/$directory/changelog.md?ref=${Uri.encode(release.tagName)}"
+            val markdown = readText(url, MAX_RELEASE_BYTES, "application/vnd.github.raw+json")
+            ChangelogProvider(app, language).parseVersion(markdown, release.versionName)
+                ?: throw IOException("No changelog entry for ${release.versionName} in $directory")
         }
     
     suspend fun download(
@@ -123,7 +135,7 @@ class UpdateRepository(context: Context) {
     }
     
     private suspend fun readLatestRelease(): UpdateRelease? {
-        val release = JSONObject(readText(LATEST_RELEASE_URL, MAX_RELEASE_BYTES))
+        val release = JSONObject(readText("$REPO_API/releases/latest", MAX_RELEASE_BYTES, "application/vnd.github+json"))
         
         if (release.getBoolean("draft") || release.getBoolean("prerelease")) {
             throw IOException("Expected a published stable version")
@@ -180,7 +192,7 @@ class UpdateRepository(context: Context) {
         return UpdateRelease(
             versionCode = versionCode,
             versionName = versionName,
-            releaseNotes = release.optString("body", ""),
+            tagName = release.getString("tag_name"),
             downloadUrl = downloadUrl,
             sizeBytes = size,
             sha256 = hash,
@@ -207,9 +219,9 @@ class UpdateRepository(context: Context) {
         }
     }
     
-    private suspend fun readText(url: String, limit: Long): String {
+    private suspend fun readText(url: String, limit: Long, accept: String = "application/octet-stream"): String {
         val output = ByteArrayOutputStream()
-        transfer(url, output, limit) {}
+        transfer(url, output, limit, accept) {}
         return output.toString(Charsets.UTF_8.name())
     }
     
@@ -217,6 +229,7 @@ class UpdateRepository(context: Context) {
         url: String,
         output: OutputStream,
         limit: Long,
+        accept: String = "application/octet-stream",
         onProgress: (Long) -> Unit,
     ): Long {
         var current = URL(url)
@@ -241,14 +254,7 @@ class UpdateRepository(context: Context) {
                 connection.readTimeout = 30_000
                 connection.setRequestProperty("User-Agent", "MileageTracker-Updater")
                 connection.setRequestProperty("Accept-Encoding", "identity")
-                connection.setRequestProperty(
-                    "Accept",
-                    if (current.host == "api.github.com") {
-                        "application/vnd.github+json"
-                    } else {
-                        "application/octet-stream"
-                    },
-                )
+                connection.setRequestProperty("Accept", accept)
                 
                 val status = connection.responseCode
                 
@@ -297,7 +303,7 @@ class UpdateRepository(context: Context) {
     private companion object {
         const val TAG = "UpdateRepository"
         
-        const val LATEST_RELEASE_URL = "https://api.github.com/repos/NebulousPrime26/mileage-tracker/releases/latest"
+        const val REPO_API = "https://api.github.com/repos/NebulousPrime26/mileage-tracker"
         
         const val ASSET_PATH_PREFIX = "/NebulousPrime26/mileage-tracker/releases/download/"
         

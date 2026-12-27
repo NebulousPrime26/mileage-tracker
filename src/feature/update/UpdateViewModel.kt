@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nebulousprime26.mileage_tracker.data.preferences.SettingsRepository
+import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogRelease
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -124,6 +125,17 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissStartupUpdate() {
         _startupUpdate.value = null
     }
+
+    internal suspend fun loadReleaseNotes(release: UpdateRelease, language: String): Result<ChangelogRelease> =
+        try {
+            Result.success(repository.loadReleaseNotes(release, language))
+        } catch (e: IOException) {
+            Log.w(TAG, "Unable to load release notes for ${release.tagName} ($language)", e)
+            Result.failure(e)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Release notes request was not permitted", e)
+            Result.failure(e)
+        }
     
     fun checkForUpdate() {
         startupCheck?.cancel()

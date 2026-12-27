@@ -16,12 +16,19 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nebulousprime26.mileage_tracker.R
+import com.nebulousprime26.mileage_tracker.data.preferences.AppLanguage
+import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogRelease
+import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogReleaseBlock
 
 @Composable
 internal fun LandingUpdateButton(
@@ -86,8 +93,9 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
                         Text(stringResource(R.string.update_check_failed), color = MaterialTheme.colorScheme.error)
                     is UpdateState.Available -> {
                         Text(stringResource(R.string.update_available, current.release.versionName))
-                        if (current.release.releaseNotes.isNotBlank()) Text(current.release.releaseNotes)
+                        UpdateReleaseNotes(viewModel, current.release)
                     }
+
                     is UpdateState.Downloading -> {
                         val progress = (current.downloadedBytes.toDouble() /
                             current.release.sizeBytes).toFloat().coerceIn(0f, 1f)
@@ -151,4 +159,22 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
             }
         },
     )
+}
+
+private val notesLanguages = AppLanguage.entries.mapNotNull { it.tag }.toTypedArray()
+
+@Composable
+private fun UpdateReleaseNotes(viewModel: UpdateViewModel, release: UpdateRelease) {
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current).getFirstMatch(notesLanguages)
+    val language = locale?.language?.takeIf { it in notesLanguages } ?: "en"
+    key(release, language) {
+        val notes = produceState<Result<ChangelogRelease>?>(null) {
+            value = viewModel.loadReleaseNotes(release, language)
+        }.value
+        when {
+            notes == null -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            notes.isSuccess -> ChangelogReleaseBlock(notes.getOrThrow())
+            else -> Text(stringResource(R.string.update_notes_unavailable))
+        }
+    }
 }
