@@ -22,9 +22,10 @@ internal fun ActionListRow(
 ) {
     ListItem(
         modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        headlineContent = { Text(title, style = MaterialTheme.typography.titleMedium) },
         supportingContent = { Text(description) },
         leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+    }
 }
