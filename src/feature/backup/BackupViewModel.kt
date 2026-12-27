@@ -27,10 +27,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 
+enum class CsvDestination { Folder, App }
+
 sealed interface BackupState {
     object Idle : BackupState
     object Working : BackupState
-    data class ExportPreview(val key: String, val filename: String) : BackupState
+    data class ExportPreview(val key: String, val filename: String, val error: String? = null) : BackupState
     data class Exported(val filename: String) : BackupState
     data class ImportAwaitingKey(
         val uri: Uri,
@@ -44,9 +46,9 @@ sealed interface BackupState {
         val trips: List<Trip>,
     ) : BackupState
     data class Imported(val count: Int) : BackupState
-    data class CsvReady(val uri: Uri) : BackupState
+    data class CsvReady(val uri: Uri, val destination: CsvDestination) : BackupState
     object CsvSaved : BackupState
-    data class Failed(val message: String, @StringRes val title: Int = R.string.backup_error_title) : BackupState
+    data class Failed(val message: String) : BackupState
 }
 
 class BackupViewModel internal constructor(
@@ -73,22 +75,29 @@ class BackupViewModel internal constructor(
             val app = getApplication<Application>()
             _backupState.value = BackupState.Working
             try {
-                val backup = exportDb(app)
+                val backup = withContext(Dispatchers.IO) { exportDb(app) }
                 pendingExport = backup
                 _backupState.value = BackupState.ExportPreview(
                     key = BackupEncryption.formatKey(backup.key),
                     filename = backup.filename,
                 )
-            } catch (t: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (e: android.database.SQLException) {
                 pendingExport = null
-                _backupState.value = BackupState.Failed(
-                    resolveMessage(t, R.string.backup_error_export_failed)
-                )
+                _backupState.value = BackupState.Failed(resolveMessage(e, R.string.backup_error_export_failed))
+            } catch (e: java.security.GeneralSecurityException) {
+                pendingExport = null
+                _backupState.value = BackupState.Failed(resolveMessage(e, R.string.backup_error_export_failed))
+            } catch (e: JSONException) {
+                pendingExport = null
+                _backupState.value = BackupState.Failed(resolveMessage(e, R.string.backup_error_export_failed))
             }
         }
     }
 
     fun confirmExport() {
+        val preview = _backupState.value as? BackupState.ExportPreview ?: return
         val pending = pendingExport ?: run {
             _backupState.value = BackupState.Failed(
                 getApplication<Application>()
@@ -99,25 +108,23 @@ class BackupViewModel internal constructor(
         viewModelScope.launch {
             _backupState.value = BackupState.Working
             try {
-                TripBackup.writeToDownloads(
-                    context = getApplication(),
-                    filename = pending.filename,
-                    bytes = pending.blob,
-                )
+                withContext(Dispatchers.IO) {
+                    TripBackup.writeToDownloads(
+                        context = getApplication(),
+                        filename = pending.filename,
+                        bytes = pending.blob,
+                    )
+                }
                 pendingExport = null
                 _backupState.value = BackupState.Exported(pending.filename)
-            } catch (t: Throwable) {
-                pendingExport = null
-                _backupState.value = BackupState.Failed(
-                    resolveMessage(t, R.string.backup_error_export_failed)
-                )
+            } catch (e: IOException) {
+                _backupState.value = preview.copy(error = resolveMessage(e, R.string.backup_error_export_failed))
+            } catch (e: BackupException) {
+                _backupState.value = preview.copy(error = resolveMessage(e, R.string.backup_error_export_failed))
+            } catch (e: SecurityException) {
+                _backupState.value = preview.copy(error = resolveMessage(e, R.string.backup_error_export_failed))
             }
         }
-    }
-
-    fun cancelExport() {
-        pendingExport = null
-        _backupState.value = BackupState.Idle
     }
 
     fun beginImport(uri: Uri) {
@@ -188,10 +195,11 @@ class BackupViewModel internal constructor(
     }
 
     fun dismissBackupState() {
+        pendingExport = null
         _backupState.value = BackupState.Idle
     }
 
-    fun shareTripsAsCsv() {
+    fun shareTripsAsCsv(destination: CsvDestination) {
         viewModelScope.launch {
             val app = getApplication<Application>()
             _backupState.value = BackupState.Working
@@ -201,12 +209,12 @@ class BackupViewModel internal constructor(
                     csvFailed(R.string.backup_error_no_trips)
                     return@launch
                 }
-                _backupState.value = BackupState.CsvReady(shareCsv(app, allTrips))
+                _backupState.value = BackupState.CsvReady(shareCsv(app, allTrips), destination)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (t: Throwable) {
                 _backupState.value = BackupState.Failed(
-                    resolveMessage(t, R.string.backup_error_prepare_csv), R.string.csv_error_title,
+                    resolveMessage(t, R.string.backup_error_prepare_csv),
                 )
             }
         }
@@ -233,6 +241,6 @@ class BackupViewModel internal constructor(
     }
 
     internal fun csvFailed(@StringRes message: Int) {
-        _backupState.value = BackupState.Failed(getApplication<Application>().getString(message), R.string.csv_error_title)
+        _backupState.value = BackupState.Failed(getApplication<Application>().getString(message))
     }
 }

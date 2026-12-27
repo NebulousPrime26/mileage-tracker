@@ -9,7 +9,9 @@ import com.nebulousprime26.mileage_tracker.data.database.MileageDatabase
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 import com.nebulousprime26.mileage_tracker.feature.backup.data.BackupEncryption
 import com.nebulousprime26.mileage_tracker.feature.backup.data.TripBackup
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -37,13 +39,12 @@ class BackupViewModelTest {
 
     private suspend inline fun <reified T : BackupState> awaitState(noinline matches: (T) -> Boolean = { true }): T =
         withTimeout(10_000) {
-            var state = viewModel.backupState.value
-            while (state !is T || !matches(state)) {
+            val result = async { viewModel.backupState.filterIsInstance<T>().first { matches(it) } }
+            while (!result.isCompleted) {
                 shadowOf(Looper.getMainLooper()).idle()
                 delay(1)
-                state = viewModel.backupState.value
             }
-            state
+            result.await()
         }
 
     @Test fun `preview and cancel keep trips intact and only confirmation replaces them`() = runBlocking {
@@ -70,9 +71,11 @@ class BackupViewModelTest {
 
         viewModel.beginImport(uri)
         val file = awaitState<BackupState.ImportAwaitingKey>()
-        viewModel.submitImportKey(uri, "not a recovery key")
+        val wrongKey = (if (key.first() == '0') "1" else "0") + key.drop(1)
+        viewModel.submitImportKey(uri, wrongKey)
         val failed = awaitState<BackupState.ImportAwaitingKey> { it.error != null }
         assertEquals(file.uri, failed.uri)
+        assertEquals(listOf(existingTrip), db.tripDao().getAll().first())
         viewModel.submitImportKey(uri, key)
         val preview = awaitState<BackupState.ImportConfirming>()
         assertEquals(1, preview.existingCount)
