@@ -41,7 +41,7 @@ internal fun TripRow(trip: Trip, format: TripLogFormat, compact: Boolean, onEdit
     if (compact) {
         Column(modifier.padding(bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(route, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                TripRouteHeading(route, trip.licensePlate, modifier = Modifier.weight(1f))
                 TripActions(route, onDelete)
             }
             TripMetadata(trip, format, includeStartDate = false, includeMetrics = true)
@@ -88,6 +88,26 @@ private fun routeLabel(trip: Trip): String =
         stringResource(R.string.trips_route, trip.startPostalCode.ifBlank { "—" }, trip.endPostalCode.ifBlank { "—" })
     }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TripRouteHeading(route: String, plate: String, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(route, modifier = Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium)
+        if (plate.isNotBlank()) {
+            Text(
+                plate,
+                modifier = Modifier.alignByBaseline(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @Composable
 private fun TripDetails(
     trip: Trip,
@@ -98,7 +118,7 @@ private fun TripDetails(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
-            Text(route, style = MaterialTheme.typography.titleMedium)
+            TripRouteHeading(route, trip.licensePlate)
             TripMetrics(trip, format)
         }
         TripMetadata(trip, format, includeStartDate, includeMetrics = false)
@@ -138,7 +158,6 @@ private fun TripMetadata(trip: Trip, format: TripLogFormat, includeStartDate: Bo
         val style = MaterialTheme.typography.bodyMedium
         val color = MaterialTheme.colorScheme.onSurfaceVariant
         Text(time, style = style, color = color)
-        if (trip.licensePlate.isNotBlank()) Text(trip.licensePlate, style = style, color = color)
         Text(
             stringResource(if (trip.isPrivate) R.string.filter_category_private else R.string.filter_category_business),
             style = style,
