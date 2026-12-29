@@ -174,12 +174,12 @@ fun TripsScreen(
                             format.dayHeading(day, compact),
                             modifier = Modifier.fillMaxWidth()
                                 .padding(top = 20.dp, bottom = 4.dp)
-                                .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small)
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                                 .semantics { heading() },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     itemsIndexed(dayTrips, key = { _, trip -> trip.id }, contentType = { _, _ -> "trip" }) { index, trip ->
