@@ -38,7 +38,7 @@
     <string name="trips_filter_empty">No trips match the current filter.</string>
     <string name="trips_clear_filters">Clear filters</string>
     <string name="trips_actions">More options for %1$s</string>
-    <string name="trips_route">%1$s to %2$s</string>
+    <string name="trips_route">%1$s → %2$s</string>
     <string name="trips_no_route">Route not entered</string>
     <plurals name="trips_count">
         <item quantity="one">%1$d trip</item>

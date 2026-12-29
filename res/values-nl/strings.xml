@@ -38,7 +38,7 @@
     <string name="trips_filter_empty">Geen ritten die bij het filter passen.</string>
     <string name="trips_clear_filters">Filters wissen</string>
     <string name="trips_actions">Meer opties voor %1$s</string>
-    <string name="trips_route">%1$s naar %2$s</string>
+    <string name="trips_route">%1$s → %2$s</string>
     <string name="trips_no_route">Geen route ingevuld</string>
     <plurals name="trips_count">
         <item quantity="one">%1$d rit</item>
