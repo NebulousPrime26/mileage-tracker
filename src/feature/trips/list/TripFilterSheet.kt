@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -48,19 +47,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.roundToInt
 
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
@@ -111,46 +109,25 @@ internal fun TripFilterSheet(
     onApply: (TripFilterSpec) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val openFraction = remember { Animatable(0f) }
+    if (!visible && openFraction.value == 0f) return
+
     val scope = rememberCoroutineScope()
 
     var spec by remember { mutableStateOf(initial) }
     LaunchedEffect(visible) {
         if (visible) spec = initial
+        openFraction.animateTo(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = tween(FILTER_SHEET_ANIM_MS, easing = FastOutSlowInEasing),
+        )
     }
 
     var showStartDatePicker by remember { mutableStateOf(false) }
     var showEndDatePicker by remember { mutableStateOf(false) }
 
     var sheetHeightPx by remember { mutableStateOf(0f) }
-    var hasBeenMeasured by remember { mutableStateOf(false) }
-
-    val offsetY = remember { Animatable(0f) }
-
-    LaunchedEffect(visible, sheetHeightPx) {
-        if (sheetHeightPx == 0f) return@LaunchedEffect
-        if (!hasBeenMeasured) {
-            hasBeenMeasured = true
-            offsetY.snapTo(if (visible) 0f else sheetHeightPx)
-            return@LaunchedEffect
-        }
-        if (visible) {
-            offsetY.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(FILTER_SHEET_ANIM_MS, easing = FastOutSlowInEasing),
-            )
-        } else {
-            offsetY.animateTo(
-                targetValue = sheetHeightPx,
-                animationSpec = tween(FILTER_SHEET_ANIM_MS, easing = FastOutSlowInEasing),
-            )
-        }
-    }
-
-    val progress = if (sheetHeightPx > 0f) {
-        (1f - offsetY.value / sheetHeightPx).coerceIn(0f, 1f)
-    } else {
-        if (visible) 1f else 0f
-    }
+    val progress = openFraction.value
 
     val scrimInteraction = remember { MutableInteractionSource() }
 
@@ -175,22 +152,23 @@ internal fun TripFilterSheet(
                 .fillMaxWidth()
                 .align(Alignment.BottomCenter)
                 .onSizeChanged { sheetHeightPx = it.height.toFloat() }
-                .offset { IntOffset(0, offsetY.value.roundToInt()) }
+                .graphicsLayer { translationY = size.height * (1f - openFraction.value) }
                 .draggable(
+                    enabled = visible,
                     orientation = Orientation.Vertical,
                     state = rememberDraggableState { delta ->
-                        val newValue = (offsetY.value + delta)
-                            .coerceIn(0f, sheetHeightPx)
-                        scope.launch { offsetY.snapTo(newValue) }
+                        if (sheetHeightPx > 0f) {
+                            val target = (openFraction.value - delta / sheetHeightPx).coerceIn(0f, 1f)
+                            scope.launch { openFraction.snapTo(target) }
+                        }
                     },
                     onDragStopped = { velocity ->
                         scope.launch {
-                            val pastDistance =
-                                offsetY.value > sheetHeightPx * DISMISS_THRESHOLD_FRACTION
+                            val pastDistance = (1f - openFraction.value) > DISMISS_THRESHOLD_FRACTION
                             val pastVelocity = velocity > DISMISS_VELOCITY_THRESHOLD
                             if (pastDistance || pastVelocity) {
-                                offsetY.animateTo(
-                                    targetValue = sheetHeightPx,
+                                openFraction.animateTo(
+                                    targetValue = 0f,
                                     animationSpec = tween(
                                         FILTER_SHEET_SNAP_MS,
                                         easing = FastOutSlowInEasing,
@@ -198,8 +176,8 @@ internal fun TripFilterSheet(
                                 )
                                 onApply(spec)
                             } else {
-                                offsetY.animateTo(
-                                    targetValue = 0f,
+                                openFraction.animateTo(
+                                    targetValue = 1f,
                                     animationSpec = tween(
                                         FILTER_SHEET_SNAP_MS,
                                         easing = FastOutSlowInEasing,
