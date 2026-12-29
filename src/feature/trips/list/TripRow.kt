@@ -1,5 +1,7 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +11,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -28,7 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
@@ -94,15 +101,23 @@ private fun TripRouteHeading(route: String, plate: String, modifier: Modifier = 
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(route, modifier = Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium)
+        Text(
+            route,
+            modifier = Modifier.alignByBaseline(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
         if (plate.isNotBlank()) {
             Text(
                 plate,
-                modifier = Modifier.alignByBaseline(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline()
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraSmall)
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -116,7 +131,7 @@ private fun TripDetails(
     includeStartDate: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
             TripRouteHeading(route, trip.licensePlate)
             TripMetrics(trip, format)
@@ -131,16 +146,29 @@ private fun TripMetrics(trip: Trip, format: TripLogFormat) {
         Text(
             stringResource(R.string.trips_km_suffix, format.distanceLabel(trip.distance)),
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
     }
     if (trip.isDraft) {
-        Text(
+        TripBadge(
             stringResource(R.string.trips_draft_badge),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.tertiary,
+            container = MaterialTheme.colorScheme.tertiaryContainer,
+            content = MaterialTheme.colorScheme.onTertiaryContainer,
         )
     }
+}
+
+@Composable
+private fun TripBadge(text: String, container: Color, content: Color) {
+    Text(
+        text,
+        modifier = Modifier.wrapContentWidth(Alignment.Start)
+            .background(container, CircleShape)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        style = MaterialTheme.typography.labelMedium,
+        color = content,
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -155,13 +183,16 @@ private fun TripMetadata(trip: Trip, format: TripLogFormat, includeStartDate: Bo
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (includeMetrics) TripMetrics(trip, format)
-        val style = MaterialTheme.typography.bodyMedium
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(time, style = style, color = color)
         Text(
+            time,
+            modifier = Modifier.align(Alignment.CenterVertically),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TripBadge(
             stringResource(if (trip.isPrivate) R.string.filter_category_private else R.string.filter_category_business),
-            style = style,
-            color = color,
+            container = MaterialTheme.colorScheme.secondaryContainer,
+            content = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }

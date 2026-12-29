@@ -1,6 +1,7 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -111,7 +113,8 @@ fun TripsScreen(
                     ) {
                         Text(
                             pluralStringResource(R.plurals.trips_count, filteredTrips.size, filteredTrips.size),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         OutlinedButton(onClick = { showFilterSheet = true }) {
                             val label = if (filterSpec.isActive) {
@@ -169,9 +172,14 @@ fun TripsScreen(
                     item(key = "day:$day", contentType = "day") {
                         Text(
                             format.dayHeading(day, compact),
-                            modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() },
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(top = 16.dp, bottom = 4.dp)
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .semantics { heading() },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     itemsIndexed(dayTrips, key = { _, trip -> trip.id }, contentType = { _, _ -> "trip" }) { index, trip ->
