@@ -1,6 +1,7 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -169,18 +170,17 @@ fun TripsScreen(
                 }
                 days.forEach { (day, dayTrips) ->
                     item(key = "day:$day", contentType = "day") {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
-                            Text(
-                                format.dayHeading(day, compact),
-                                modifier = Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
+                        Text(
+                            format.dayHeading(day, compact),
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(top = 20.dp, bottom = 4.dp)
+                                .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small)
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .semantics { heading() },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
                     }
                     itemsIndexed(dayTrips, key = { _, trip -> trip.id }, contentType = { _, _ -> "trip" }) { index, trip ->
                         TripRow(trip, format, compact, onEdit = { onEditTrip(trip) }, onDelete = { tripPendingDelete = trip })
