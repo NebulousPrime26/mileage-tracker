@@ -36,10 +36,16 @@
     <string name="trips_filter_with_count">Filter (%1$d)</string>
     <string name="trips_empty">Nog geen ritten.\nTik op \"Nieuwe rit\" om er één toe te voegen.</string>
     <string name="trips_filter_empty">Geen ritten die bij het filter passen.</string>
-    <string name="trips_none">Geen ritten.</string>
+    <string name="trips_clear_filters">Filters wissen</string>
+    <string name="trips_actions">Meer opties voor %1$s</string>
+    <string name="trips_route">%1$s naar %2$s</string>
+    <string name="trips_no_route">Geen route ingevuld</string>
+    <plurals name="trips_count">
+        <item quantity="one">%1$d rit</item>
+        <item quantity="other">%1$d ritten</item>
+    </plurals>
     <string name="trips_delete">Verwijderen</string>
     <string name="trips_draft_badge">CONCEPT</string>
-    <string name="trips_private_tag">Privé</string>
     <string name="trips_km_suffix">%1$s km</string>
 
     <!-- Delete dialog -->

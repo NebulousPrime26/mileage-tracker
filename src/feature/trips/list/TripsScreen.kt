@@ -1,42 +1,54 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 import com.nebulousprime26.mileage_tracker.feature.trips.TripsViewModel
-import kotlinx.coroutines.delay
+import java.time.ZoneId
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,116 +61,113 @@ fun TripsScreen(
     fabOnRight: Boolean,
 ) {
     val trips by viewModel.trips.collectAsStateWithLifecycle()
-
-    var filterSpec by remember { mutableStateOf(TripFilterSpec()) }
+    var filterSpec by rememberSaveable { mutableStateOf(TripFilterSpec()) }
+    val listState = rememberLazyListState()
     var showFilterSheet by remember { mutableStateOf(false) }
-    var selectedTrip by remember { mutableStateOf<Trip?>(null) }
     var tripPendingDelete by remember { mutableStateOf<Trip?>(null) }
-    var fabHeight by remember { mutableStateOf(0) }
-    val density = LocalDensity.current
-    val fabClearance = with(density) { fabHeight.toDp() }.coerceAtLeast(56.dp) + 32.dp
+    var fabHeight by remember { mutableIntStateOf(0) }
+    val fabClearance = with(LocalDensity.current) { fabHeight.toDp() }.coerceAtLeast(56.dp) + 32.dp
 
-    val filteredTrips = remember(trips, filterSpec) {
-        trips.applyFilter(filterSpec)
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+    val zone = ZoneId.systemDefault()
+    val format = remember(locale, zone) { TripLogFormat(locale, zone) }
+    val filteredTrips = remember(trips, filterSpec) { trips.applyFilter(filterSpec) }
+    val days = remember(filteredTrips, format) { filteredTrips.groupBy { format.day(it.startDate) } }
+
+    fun applyFilter(spec: TripFilterSpec) {
+        if (spec != filterSpec) {
+            filterSpec = spec
+            listState.requestScrollToItem(0)
+        }
+        showFilterSheet = false
     }
 
-    LaunchedEffect(selectedTrip) {
-        val trip = selectedTrip ?: return@LaunchedEffect
-        delay(SWEEP_DURATION_MS.toLong())
-        onEditTrip(trip)
-    }
-
+    BackHandler(enabled = showFilterSheet) { showFilterSheet = false }
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             topBar = {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.trips_title)) },
-                    navigationIcon = {
-                        TextButton(onClick = onBack) {
-                            Text(stringResource(R.string.common_back))
-                        }
-                    },
-                    actions = {
-                        TextButton(onClick = onStats) {
-                            Text(stringResource(R.string.trips_stats))
-                        }
-                    },
-                )
-            },
-            floatingActionButtonPosition =
-                if (fabOnRight) FabPosition.End else FabPosition.Start,
-            floatingActionButton = {
-                BoxWithConstraints {
+                Column {
+                    TopAppBar(
+                        title = { Text(stringResource(R.string.trips_title)) },
+                        navigationIcon = {
+                            TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) }
+                        },
+                        actions = {
+                            TextButton(onClick = onStats) { Text(stringResource(R.string.trips_stats)) }
+                        },
+                    )
                     AdaptiveRow(
-                        modifier = Modifier
-                            .widthIn(max = (maxWidth - 32.dp).coerceAtLeast(0.dp))
-                            .onSizeChanged { fabHeight = it.height },
-                        spacing = 12.dp,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        equalWidth = false,
                     ) {
-                        if (fabOnRight) {
-                            TripFilterFab(
-                                isActive = filterSpec.isActive,
-                                activeCount = filterSpec.activeCount,
-                                onClick = { showFilterSheet = true },
-                            )
-                            ExtendedFloatingActionButton(onClick = onAddTrip) {
-                                Text(stringResource(R.string.trips_add))
+                        Text(
+                            pluralStringResource(R.plurals.trips_count, filteredTrips.size, filteredTrips.size),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        OutlinedButton(onClick = { showFilterSheet = true }) {
+                            val label = if (filterSpec.isActive) {
+                                stringResource(R.string.trips_filter_with_count, filterSpec.activeCount)
+                            } else {
+                                stringResource(R.string.trips_filter)
                             }
-                        } else {
-                            ExtendedFloatingActionButton(onClick = onAddTrip) {
-                                Text(stringResource(R.string.trips_add))
-                            }
-                            TripFilterFab(
-                                isActive = filterSpec.isActive,
-                                activeCount = filterSpec.activeCount,
-                                onClick = { showFilterSheet = true },
-                            )
+                            Text(label)
                         }
                     }
                 }
             },
+            floatingActionButtonPosition = if (fabOnRight) FabPosition.End else FabPosition.Start,
+            floatingActionButton = {
+                ExtendedFloatingActionButton(
+                    onClick = onAddTrip,
+                    modifier = Modifier.onSizeChanged { fabHeight = it.height },
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text(stringResource(R.string.trips_add)) },
+                )
+            },
         ) { padding ->
-            if (filteredTrips.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(bottom = fabClearance)
-                        .verticalScroll(rememberScrollState()),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = when {
-                            trips.isEmpty() -> stringResource(R.string.trips_empty)
-                            filterSpec.isActive -> stringResource(R.string.trips_filter_empty)
-                            else -> stringResource(R.string.trips_none)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 16.dp,
-                        bottom = fabClearance,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(filteredTrips, key = { it.id }) { trip ->
-                        TripRow(
-                            trip = trip,
-                            isSelected = selectedTrip?.id == trip.id,
-                            onClick = {
-                                if (selectedTrip == null) selectedTrip = trip
-                            },
-                            onDelete = { tripPendingDelete = trip },
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = fabClearance),
+            ) {
+                if (filterSpec.isActive) {
+                    item(key = "filters") {
+                        Text(
+                            filterSummary(filterSpec, format),
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+                if (filteredTrips.isEmpty()) {
+                    item(key = "empty") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(stringResource(if (filterSpec.isActive) R.string.trips_filter_empty else R.string.trips_empty))
+                            if (filterSpec.isActive) {
+                                TextButton(onClick = { applyFilter(TripFilterSpec()) }) {
+                                    Text(stringResource(R.string.trips_clear_filters))
+                                }
+                            }
+                        }
+                    }
+                }
+                days.forEach { (day, dayTrips) ->
+                    item(key = "day:$day", contentType = "day") {
+                        Text(
+                            format.dayHeading.format(day),
+                            modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() },
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    itemsIndexed(dayTrips, key = { _, trip -> trip.id }, contentType = { _, _ -> "trip" }) { index, trip ->
+                        TripRow(trip, format, onEdit = { onEditTrip(trip) }, onDelete = { tripPendingDelete = trip })
+                        if (index < dayTrips.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -167,22 +176,27 @@ fun TripsScreen(
         TripFilterSheet(
             visible = showFilterSheet,
             initial = filterSpec,
-            onApply = {
-                filterSpec = it
-                showFilterSheet = false
-            },
+            onApply = ::applyFilter,
             onDismiss = { showFilterSheet = false },
         )
     }
-
     tripPendingDelete?.let { trip ->
-        DeleteConfirmDialog(
-            trip = trip,
-            onConfirm = {
-                viewModel.deleteTrip(trip.id)
-                tripPendingDelete = null
-            },
-            onDismiss = { tripPendingDelete = null },
-        )
+        DeleteConfirmDialog(trip, format, onConfirm = {
+            viewModel.deleteTrip(trip.id)
+            tripPendingDelete = null
+        }, onDismiss = { tripPendingDelete = null })
     }
 }
+
+@Composable
+private fun filterSummary(spec: TripFilterSpec, format: TripLogFormat): String = buildList {
+    spec.privateOnly?.let { add(stringResource(if (it) R.string.filter_category_private else R.string.filter_category_business)) }
+    spec.startDateFrom?.let { add("${stringResource(R.string.filter_from)}: ${format.dateLabel(it)}") }
+    spec.startDateTo?.let { add("${stringResource(R.string.filter_to)}: ${format.dateLabel(it)}") }
+    if (spec.startPostalContains.isNotBlank()) add("${stringResource(R.string.filter_start_postal)}: ${spec.startPostalContains}")
+    if (spec.endPostalContains.isNotBlank()) add("${stringResource(R.string.filter_end_postal)}: ${spec.endPostalContains}")
+    if (spec.licensePlateContains.isNotBlank()) add("${stringResource(R.string.filter_plate)}: ${spec.licensePlateContains}")
+    spec.minDistanceKm?.let { add("${stringResource(R.string.filter_min_km)}: ${format.filterBound(it)}") }
+    spec.maxDistanceKm?.let { add("${stringResource(R.string.filter_max_km)}: ${format.filterBound(it)}") }
+    if (spec.hideDrafts) add(stringResource(R.string.filter_hide_drafts))
+}.joinToString(" · ")

@@ -13,7 +13,7 @@ internal data class TripFilterSpec(
     val privateOnly: Boolean? = null,
     // Drafts are shown by default. Turning this off hides them.
     val hideDrafts: Boolean = false,
-) {
+) : java.io.Serializable {
     val activeCount = booleanArrayOf(
         startDateFrom != null,
         startDateTo != null,

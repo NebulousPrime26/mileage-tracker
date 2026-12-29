@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,35 +70,6 @@ private const val FILTER_SHEET_ANIM_MS = 350
 private const val FILTER_SHEET_SNAP_MS = 200
 private const val DISMISS_THRESHOLD_FRACTION = 0.3f
 private const val DISMISS_VELOCITY_THRESHOLD = 800f
-
-@Composable
-internal fun TripFilterFab(
-    isActive: Boolean,
-    activeCount: Int,
-    onClick: () -> Unit,
-) {
-    ExtendedFloatingActionButton(
-        onClick = onClick,
-        containerColor = if (isActive) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
-        contentColor = if (isActive) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
-    ) {
-        Text(
-            text = if (isActive) {
-                stringResource(R.string.trips_filter_with_count, activeCount)
-            } else {
-                stringResource(R.string.trips_filter)
-            },
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
