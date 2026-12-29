@@ -9,13 +9,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -34,9 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.data.database.Trip
@@ -49,7 +58,7 @@ internal fun TripRow(trip: Trip, format: TripLogFormat, compact: Boolean, onEdit
         Column(modifier.padding(bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TripRouteHeading(route, trip.licensePlate, modifier = Modifier.weight(1f))
-                TripActions(route, onDelete)
+                TripActions(route.text, onDelete)
             }
             TripMetadata(trip, format, includeStartDate = false, includeMetrics = true)
         }
@@ -64,7 +73,7 @@ internal fun TripRow(trip: Trip, format: TripLogFormat, compact: Boolean, onEdit
             trip, route, format, includeStartDate = false,
             modifier = Modifier.weight(1f).padding(vertical = 12.dp),
         )
-        TripActions(route, onDelete)
+        TripActions(route.text, onDelete)
     }
 }
 
@@ -87,17 +96,31 @@ private fun TripActions(route: String, onDelete: () -> Unit) {
     }
 }
 
+private const val ROUTE_ARROW = "routeArrow"
+private val routeInlineContent = mapOf(
+    ROUTE_ARROW to InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.fillMaxSize())
+    },
+)
+
 @Composable
-private fun routeLabel(trip: Trip): String =
+private fun routeLabel(trip: Trip): AnnotatedString {
     if (trip.startPostalCode.isBlank() && trip.endPostalCode.isBlank()) {
-        stringResource(R.string.trips_no_route)
-    } else {
-        stringResource(R.string.trips_route, trip.startPostalCode.ifBlank { "—" }, trip.endPostalCode.ifBlank { "—" })
+        return AnnotatedString(stringResource(R.string.trips_no_route))
     }
+    val to = stringResource(R.string.trips_route_to)
+    return buildAnnotatedString {
+        append(trip.startPostalCode.ifBlank { "—" })
+        append(' ')
+        appendInlineContent(ROUTE_ARROW, alternateText = to)
+        append(' ')
+        append(trip.endPostalCode.ifBlank { "—" })
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TripRouteHeading(route: String, plate: String, modifier: Modifier = Modifier) {
+private fun TripRouteHeading(route: AnnotatedString, plate: String, modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -106,6 +129,7 @@ private fun TripRouteHeading(route: String, plate: String, modifier: Modifier = 
         Text(
             route,
             modifier = Modifier.alignByBaseline(),
+            inlineContent = routeInlineContent,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
@@ -126,7 +150,7 @@ private fun TripRouteHeading(route: String, plate: String, modifier: Modifier = 
 @Composable
 private fun TripDetails(
     trip: Trip,
-    route: String,
+    route: AnnotatedString,
     format: TripLogFormat,
     includeStartDate: Boolean,
     modifier: Modifier = Modifier,
