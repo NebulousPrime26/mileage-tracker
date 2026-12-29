@@ -166,19 +166,18 @@ private fun TripDetails(
 
 @Composable
 private fun TripMetrics(trip: Trip, format: TripLogFormat) {
-    if (!trip.isDraft || (trip.startMileage > 0 && trip.endMileage >= trip.startMileage)) {
-        Text(
-            stringResource(R.string.trips_km_suffix, format.distanceLabel(trip.distance)),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
     if (trip.isDraft) {
         TripBadge(
             stringResource(R.string.trips_draft_badge),
             container = MaterialTheme.colorScheme.tertiaryContainer,
             content = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+    } else {
+        Text(
+            stringResource(R.string.trips_km_suffix, format.distanceLabel(trip.distance)),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }
