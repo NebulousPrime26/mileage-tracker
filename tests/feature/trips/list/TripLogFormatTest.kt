@@ -6,6 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
 class TripLogFormatTest {
@@ -22,6 +23,17 @@ class TripLogFormatTest {
         assertEquals(LocalDate.of(2026, 12, 28), format.day(start))
         assertEquals(LocalDate.of(2026, 12, 29), format.day(nextDay))
         assertEquals("23:30 – ${format.dateLabel(nextDay)} 00:15", format.timeRange(trip, false))
+    }
+
+    @Test
+    fun `compact day headings are shorter but still distinguish years in English and Dutch`() {
+        val day = LocalDate.of(2026, 9, 30)
+        for (locale in listOf(Locale.UK, Locale.forLanguageTag("nl-NL"))) {
+            val labels = TripLogFormat(locale, ZoneId.of("Europe/Amsterdam"))
+            val compact = labels.dayHeading(day, compact = true)
+            assertTrue(compact.length < labels.dayHeading(day, compact = false).length)
+            assertTrue(compact != labels.dayHeading(day.plusYears(1), compact = true))
+        }
     }
 
     @Test

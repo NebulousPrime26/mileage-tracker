@@ -13,7 +13,7 @@ To update later, tap **Check for updates** on the landing page. Automatic Wi-Fi 
 ## Using Mileage
 
 - **Log trips:** Record times, postal codes, odometer readings, and the vehicle's license plate. Start where the previous trip ended, or save a draft to finish later.
-- **Browse trips:** Trips are grouped by day, newest first. Tap a trip to edit it or open its menu to delete it. Your filters and place in the list are kept when you return from editing or statistics.
+- **Browse trips:** Trips are grouped by day, newest first. On narrow screens, trip details wrap beneath the route. Tap a trip to edit it or open its menu to delete it. Your filters and place in the list are kept when you return from editing or statistics.
 - **Review totals:** Filter by date and compare private and business driving in charts and yearly tables.
 - **Share a report:** Save an unencrypted CSV to a folder or send it to another app.
 - **Back up and restore:** Create an encrypted backup and keep its recovery key. Restoring replaces the trips on the device.

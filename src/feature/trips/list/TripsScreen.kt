@@ -2,7 +2,7 @@ package com.nebulousprime26.mileage_tracker.feature.trips.list
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,12 +12,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -83,14 +85,21 @@ fun TripsScreen(
     }
 
     BackHandler(enabled = showFilterSheet) { showFilterSheet = false }
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val compact = maxWidth <= 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Scaffold(
             topBar = {
                 Column {
                     TopAppBar(
                         title = { Text(stringResource(R.string.trips_title)) },
                         navigationIcon = {
-                            TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) }
+                            if (compact) {
+                                IconButton(onClick = onBack) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back))
+                                }
+                            } else {
+                                TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) }
+                            }
                         },
                         actions = {
                             TextButton(onClick = onStats) { Text(stringResource(R.string.trips_stats)) }
@@ -159,14 +168,14 @@ fun TripsScreen(
                 days.forEach { (day, dayTrips) ->
                     item(key = "day:$day", contentType = "day") {
                         Text(
-                            format.dayHeading.format(day),
+                            format.dayHeading(day, compact),
                             modifier = Modifier.padding(top = 20.dp, bottom = 4.dp).semantics { heading() },
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
                     itemsIndexed(dayTrips, key = { _, trip -> trip.id }, contentType = { _, _ -> "trip" }) { index, trip ->
-                        TripRow(trip, format, onEdit = { onEditTrip(trip) }, onDelete = { tripPendingDelete = trip })
+                        TripRow(trip, format, compact, onEdit = { onEditTrip(trip) }, onDelete = { tripPendingDelete = trip })
                         if (index < dayTrips.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }

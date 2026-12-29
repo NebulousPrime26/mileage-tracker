@@ -10,13 +10,15 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 internal class TripLogFormat(locale: Locale, private val zone: ZoneId) {
-    val dayHeading: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
+    private val fullDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
     private val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     private val time = DateTimeFormatter.ofPattern("HH:mm", locale)
     private val distance = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
     private val bound = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 340 }
 
     fun day(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+
+    fun dayHeading(day: LocalDate, compact: Boolean): String = (if (compact) date else fullDate).format(day)
 
     fun dateLabel(millis: Long): String = date.format(day(millis))
 

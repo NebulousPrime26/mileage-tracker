@@ -4,9 +4,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -31,30 +35,47 @@ import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 
 @Composable
-internal fun TripRow(trip: Trip, format: TripLogFormat, onEdit: () -> Unit, onDelete: () -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
+internal fun TripRow(trip: Trip, format: TripLogFormat, compact: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     val route = routeLabel(trip)
+    val modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)
+    if (compact) {
+        Column(modifier.padding(bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(route, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                TripActions(route, onDelete)
+            }
+            TripMetadata(trip, format, includeStartDate = false, includeMetrics = true)
+        }
+        return
+    }
+
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TripDetails(
             trip, route, format, includeStartDate = false,
             modifier = Modifier.weight(1f).padding(vertical = 12.dp),
         )
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.trips_actions, route))
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.trips_delete)) },
-                    onClick = {
-                        menuOpen = false
-                        onDelete()
-                    },
-                )
-            }
+        TripActions(route, onDelete)
+    }
+}
+
+@Composable
+private fun TripActions(route: String, onDelete: () -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { menuOpen = true }) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.trips_actions, route))
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.trips_delete)) },
+                onClick = {
+                    menuOpen = false
+                    onDelete()
+                },
+            )
         }
     }
 }
@@ -78,29 +99,50 @@ private fun TripDetails(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
             Text(route, style = MaterialTheme.typography.titleMedium)
-            if (!trip.isDraft || (trip.startMileage > 0 && trip.endMileage >= trip.startMileage)) {
-                Text(
-                    stringResource(R.string.trips_km_suffix, format.distanceLabel(trip.distance)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            if (trip.isDraft) {
-                Text(
-                    stringResource(R.string.trips_draft_badge),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
+            TripMetrics(trip, format)
         }
-        val category = stringResource(if (trip.isPrivate) R.string.filter_category_private else R.string.filter_category_business)
-        val time = remember(trip.startDate, trip.endDate, trip.isDraft, format, includeStartDate) {
-            format.timeRange(trip, includeStartDate)
-        }
+        TripMetadata(trip, format, includeStartDate, includeMetrics = false)
+    }
+}
+
+@Composable
+private fun TripMetrics(trip: Trip, format: TripLogFormat) {
+    if (!trip.isDraft || (trip.startMileage > 0 && trip.endMileage >= trip.startMileage)) {
         Text(
-            listOf(time, trip.licensePlate, category).filter { it.isNotBlank() }.joinToString(" · "),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            stringResource(R.string.trips_km_suffix, format.distanceLabel(trip.distance)),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+    if (trip.isDraft) {
+        Text(
+            stringResource(R.string.trips_draft_badge),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TripMetadata(trip: Trip, format: TripLogFormat, includeStartDate: Boolean, includeMetrics: Boolean) {
+    val time = remember(trip.startDate, trip.endDate, trip.isDraft, format, includeStartDate) {
+        format.timeRange(trip, includeStartDate)
+    }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (includeMetrics) TripMetrics(trip, format)
+        val style = MaterialTheme.typography.bodyMedium
+        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        Text(time, style = style, color = color)
+        if (trip.licensePlate.isNotBlank()) Text(trip.licensePlate, style = style, color = color)
+        Text(
+            stringResource(if (trip.isPrivate) R.string.filter_category_private else R.string.filter_category_business),
+            style = style,
+            color = color,
         )
     }
 }
@@ -111,7 +153,10 @@ internal fun DeleteConfirmDialog(trip: Trip, format: TripLogFormat, onConfirm: (
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.delete_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 TripDetails(trip, routeLabel(trip), format, includeStartDate = true)
                 Text(stringResource(R.string.delete_warning), style = MaterialTheme.typography.bodyMedium)
             }
