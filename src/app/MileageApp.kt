@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.core.os.LocaleListCompat
@@ -60,6 +61,7 @@ fun MileageApp(
         var screen by remember { mutableStateOf(Screen.Landing) }
         var editingTrip by remember { mutableStateOf<Trip?>(null) }
         var showUpdates by rememberSaveable { mutableStateOf(false) }
+        val tripListState = rememberSaveableStateHolder()
 
         startupUpdate?.let { release ->
             AlertDialog(
@@ -113,14 +115,17 @@ fun MileageApp(
         when (screen) {
             Screen.Landing -> LandingRoute(
                 versionName = versionName,
-                onContinue = { screen = Screen.Trips },
+                onContinue = {
+                    tripListState.removeState(Screen.Trips.name)
+                    screen = Screen.Trips
+                },
                 onSettings = { screen = Screen.Settings },
                 updateAction = { enabled ->
                     LandingUpdateButton(updateVm, enabled, onOpen = { showUpdates = true })
                 },
             )
 
-            Screen.Trips -> {
+            Screen.Trips -> tripListState.SaveableStateProvider(Screen.Trips.name) {
                 val fabOnRight by settingsVm.fabOnRight.collectAsStateWithLifecycle()
                 TripsRoute(
                     fabOnRight = fabOnRight,

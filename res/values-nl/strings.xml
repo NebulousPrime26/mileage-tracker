@@ -36,10 +36,17 @@
     <string name="trips_filter_with_count">Filter (%1$d)</string>
     <string name="trips_empty">Nog geen ritten.\nTik op \"Nieuwe rit\" om er één toe te voegen.</string>
     <string name="trips_filter_empty">Geen ritten die bij het filter passen.</string>
-    <string name="trips_none">Geen ritten.</string>
+    <string name="trips_clear_filters">Filters wissen</string>
+    <string name="trips_actions">Meer opties voor %1$s</string>
+    <string name="trips_route_to">naar</string>
+    <string name="trips_no_route">Geen route ingevuld</string>
+    <plurals name="trips_count">
+        <item quantity="one">%1$d rit</item>
+        <item quantity="other">%1$d ritten</item>
+    </plurals>
+    <string name="trips_count_shown">%1$d van %2$s zichtbaar</string>
     <string name="trips_delete">Verwijderen</string>
     <string name="trips_draft_badge">CONCEPT</string>
-    <string name="trips_private_tag">Privé</string>
     <string name="trips_km_suffix">%1$s km</string>
 
     <!-- Delete dialog -->
@@ -48,23 +55,30 @@
 
     <!-- Filter sheet -->
     <string name="filter_title">Ritten filteren</string>
-    <string name="filter_reset">Wissen</string>
-    <string name="filter_section_dates">DATUMS</string>
-    <string name="filter_section_route">ROUTE</string>
-    <string name="filter_section_vehicle">VOERTUIG &amp; AFSTAND</string>
-    <string name="filter_section_category">CATEGORIE</string>
+    <string name="filter_section_dates">Periode</string>
+    <string name="filter_section_route">Route (postcodes)</string>
+    <string name="filter_section_distance">Gereden afstand</string>
+    <string name="filter_section_category">Rittype</string>
+    <string name="filter_clear_field">Wissen: %1$s</string>
+    <string name="filter_date_value">%1$s: %2$s</string>
+    <string name="filter_any_date">Elke datum</string>
+    <string name="filter_date_order">De einddatum mag niet vóór de begindatum liggen.</string>
+    <string name="filter_distance_invalid">Vul een afstand van 0 km of meer in.</string>
+    <string name="filter_distance_order">De maximale afstand mag niet kleiner zijn dan de minimale afstand.</string>
+    <string name="filter_check">Controleer de filters</string>
+    <plurals name="filter_show_trips">
+        <item quantity="one">Toon %1$d rit</item>
+        <item quantity="other">Toon %1$d ritten</item>
+    </plurals>
     <string name="filter_from">Van</string>
     <string name="filter_to">Tot</string>
     <string name="filter_any">Alle</string>
-    <string name="filter_start_postal">Start postcode</string>
-    <string name="filter_end_postal">Eind postcode</string>
     <string name="filter_plate">Kenteken</string>
-    <string name="filter_min_km">Min. km</string>
-    <string name="filter_max_km">Max. km</string>
-    <string name="filter_category_both">Beide</string>
+    <string name="filter_min">Min</string>
+    <string name="filter_max">Max</string>
+    <string name="filter_category_both">Alle</string>
     <string name="filter_category_private">Privé</string>
     <string name="filter_category_business">Zakelijk</string>
-    <string name="filter_apply">Toepassen</string>
     <string name="filter_drafts">Concepten</string>
     <string name="filter_hide_drafts">Concepten verbergen</string>
 

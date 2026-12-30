@@ -36,10 +36,17 @@
     <string name="trips_filter_with_count">Filter (%1$d)</string>
     <string name="trips_empty">No trips yet.\nTap \"Add trip\" to create one.</string>
     <string name="trips_filter_empty">No trips match the current filter.</string>
-    <string name="trips_none">No trips.</string>
+    <string name="trips_clear_filters">Clear filters</string>
+    <string name="trips_actions">More options for %1$s</string>
+    <string name="trips_route_to">to</string>
+    <string name="trips_no_route">Route not entered</string>
+    <plurals name="trips_count">
+        <item quantity="one">%1$d trip</item>
+        <item quantity="other">%1$d trips</item>
+    </plurals>
+    <string name="trips_count_shown">%1$d of %2$s shown</string>
     <string name="trips_delete">Delete</string>
     <string name="trips_draft_badge">DRAFT</string>
-    <string name="trips_private_tag">Private</string>
     <string name="trips_km_suffix">%1$s km</string>
 
     <!-- Delete dialog -->
@@ -48,23 +55,30 @@
 
     <!-- Filter sheet -->
     <string name="filter_title">Filter trips</string>
-    <string name="filter_reset">Reset</string>
-    <string name="filter_section_dates">DATES</string>
-    <string name="filter_section_route">ROUTE</string>
-    <string name="filter_section_vehicle">VEHICLE &amp; DISTANCE</string>
-    <string name="filter_section_category">CATEGORY</string>
+    <string name="filter_section_dates">Period</string>
+    <string name="filter_section_route">Route (postal codes)</string>
+    <string name="filter_section_distance">Distance Driven</string>
+    <string name="filter_section_category">Trip type</string>
+    <string name="filter_clear_field">Clear: %1$s</string>
+    <string name="filter_date_value">%1$s: %2$s</string>
+    <string name="filter_any_date">Any date</string>
+    <string name="filter_date_order">End date must be on or after the start date.</string>
+    <string name="filter_distance_invalid">Enter a distance of 0 km or more.</string>
+    <string name="filter_distance_order">Maximum distance must be at least the minimum.</string>
+    <string name="filter_check">Check filters</string>
+    <plurals name="filter_show_trips">
+        <item quantity="one">Show %1$d trip</item>
+        <item quantity="other">Show %1$d trips</item>
+    </plurals>
     <string name="filter_from">From</string>
     <string name="filter_to">To</string>
     <string name="filter_any">Any</string>
-    <string name="filter_start_postal">Start postal</string>
-    <string name="filter_end_postal">End postal</string>
-    <string name="filter_plate">Plate</string>
-    <string name="filter_min_km">Min km</string>
-    <string name="filter_max_km">Max km</string>
-    <string name="filter_category_both">Both</string>
+    <string name="filter_plate">License plate</string>
+    <string name="filter_min">Min</string>
+    <string name="filter_max">Max</string>
+    <string name="filter_category_both">All</string>
     <string name="filter_category_private">Private</string>
     <string name="filter_category_business">Business</string>
-    <string name="filter_apply">Apply</string>
     <string name="filter_drafts">Drafts</string>
     <string name="filter_hide_drafts">Hide drafts</string>
 
@@ -73,8 +87,8 @@
     <string name="entry_title_edit">Edit trip</string>
     <string name="entry_license_plate">License plate</string>
     <string name="entry_private">Private</string>
-    <string name="entry_start">Start</string>
-    <string name="entry_end">End</string>
+    <string name="entry_start">Start time</string>
+    <string name="entry_end">End time</string>
     <string name="entry_start_postal">Start postal</string>
     <string name="entry_end_postal">End postal</string>
     <string name="entry_start_mileage">Start mileage</string>
