@@ -54,16 +54,10 @@
 
     <!-- Filter sheet -->
     <string name="filter_title">Filter trips</string>
-    <string name="filter_reset">Reset</string>
     <string name="filter_section_dates">Period</string>
     <string name="filter_section_route">Route</string>
-    <string name="filter_section_vehicle">Vehicle</string>
     <string name="filter_section_distance">Distance</string>
     <string name="filter_section_category">Trip type</string>
-    <string name="filter_any_time">Any time</string>
-    <string name="filter_this_month">This month</string>
-    <string name="filter_last_month">Last month</string>
-    <string name="filter_custom">Custom range</string>
     <string name="filter_any_route">Anywhere</string>
     <string name="filter_any_plate">Any plate</string>
     <string name="filter_any_distance">Any range</string>
@@ -88,7 +82,7 @@
     <string name="filter_any">Any</string>
     <string name="filter_start_postal">Start postal</string>
     <string name="filter_end_postal">End postal</string>
-    <string name="filter_plate">Plate</string>
+    <string name="filter_plate">License plate</string>
     <string name="filter_min_km">Min km</string>
     <string name="filter_max_km">Max km</string>
     <string name="filter_category_both">All</string>

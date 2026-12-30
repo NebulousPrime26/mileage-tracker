@@ -14,7 +14,7 @@ To update later, tap **Check for updates** on the landing page. Automatic Wi-Fi 
 
 - **Log trips:** Record times, postal codes, odometer readings, and the vehicle's license plate. Start where the previous trip ended, or save a draft to finish later.
 - **Browse trips:** Trips are grouped by day, newest first. On narrow screens, trip details wrap beneath the route. Tap a trip to edit it or open its menu to delete it. Your filters and place in the list are kept when you return from editing or statistics.
-- **Filter trips:** Choose a period or trip type, or expand Route, Vehicle, or Distance to narrow the results. The **Show trips** button includes the matching count. Tap it to apply; closing the filter discards your edits.
+- **Filter trips:** Set a From or To date (or both), choose a trip type, or enter a license plate. Expand Route or Distance for more options. **Clear filters** resets your selections; **Show trips** displays the matching count and applies them. Closing the filter discards your edits.
 - **Review totals:** Filter by date and compare private and business driving in charts and yearly tables.
 - **Share a report:** Save an unencrypted CSV to a folder or send it to another app.
 - **Back up and restore:** Create an encrypted backup and keep its recovery key. Restoring replaces the trips on the device.

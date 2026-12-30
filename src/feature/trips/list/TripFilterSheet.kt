@@ -22,10 +22,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +39,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -47,7 +49,7 @@ import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 
-private enum class FilterSection { Period, Route, Vehicle, Distance }
+private enum class FilterSection { Route, Distance }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -99,21 +101,9 @@ internal fun TripFilterSheet(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
-                    Text(stringResource(R.string.filter_title), style = MaterialTheme.typography.titleLarge)
-                    TextButton(
-                        enabled = spec.isActive || !valid,
-                        onClick = {
-                            edits = TripFilterSpec()
-                            minText = ""
-                            maxText = ""
-                            expanded = null
-                        },
-                    ) { Text(stringResource(R.string.filter_reset)) }
-                }
+                Text(stringResource(R.string.filter_title), style = MaterialTheme.typography.titleLarge)
                 PeriodFilter(
-                    spec = spec, format = format, expanded = expanded == FilterSection.Period,
-                    onToggle = { toggle(FilterSection.Period) },
+                    from = spec.startDateFrom, to = spec.startDateTo, format = format,
                     onChange = { from, to -> edits = edits.copy(startDateFrom = from, startDateTo = to) },
                     invalidDates = invalidDates,
                 )
@@ -154,15 +144,17 @@ internal fun TripFilterSheet(
                         }
                     }
                 }
-                FilterRow(
-                    stringResource(R.string.filter_section_vehicle),
-                    spec.licensePlateContains.ifBlank { stringResource(R.string.filter_any_plate) },
-                    expanded == FilterSection.Vehicle,
-                ) { toggle(FilterSection.Vehicle) }
-                if (expanded == FilterSection.Vehicle) {
-                    FilterField(R.string.filter_plate, spec.licensePlateContains) {
-                        edits = edits.copy(licensePlateContains = it)
-                    }
+                AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 140.dp) {
+                    val plateLabel = stringResource(R.string.filter_plate)
+                    Text(plateLabel, style = MaterialTheme.typography.bodyLarge)
+                    OutlinedTextField(
+                        value = spec.licensePlateContains,
+                        onValueChange = { edits = edits.copy(licensePlateContains = it) },
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = plateLabel },
+                        placeholder = { Text(stringResource(R.string.filter_any_plate)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                    )
                 }
                 FilterRow(
                     stringResource(R.string.filter_section_distance),
@@ -185,21 +177,29 @@ internal fun TripFilterSheet(
                     }
                 }
             }
-            Button(
-                onClick = { onApply(spec) },
-                enabled = valid,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            ) {
-                val label = if (count == null) stringResource(R.string.filter_check)
-                    else pluralStringResource(R.plurals.filter_show_trips, count, count)
-                Text(label)
+            HorizontalDivider()
+            AdaptiveRow(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                OutlinedButton(
+                    enabled = spec.isActive || !valid,
+                    onClick = {
+                        edits = TripFilterSpec()
+                        minText = ""
+                        maxText = ""
+                        expanded = null
+                    },
+                ) { Text(stringResource(R.string.trips_clear_filters)) }
+                Button(onClick = { onApply(spec) }, enabled = valid) {
+                    val label = if (count == null) stringResource(R.string.filter_check)
+                        else pluralStringResource(R.plurals.filter_show_trips, count, count)
+                    Text(label)
+                }
             }
         }
     }
 }
 
 @Composable
-internal fun FilterRow(title: String, summary: String, expanded: Boolean, onToggle: () -> Unit) {
+private fun FilterRow(title: String, summary: String, expanded: Boolean, onToggle: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(
             role = Role.Button,
@@ -218,12 +218,12 @@ internal fun FilterRow(title: String, summary: String, expanded: Boolean, onTogg
 }
 
 @Composable
-internal fun FilterChoice(label: Int, selected: Boolean, onClick: () -> Unit) {
+private fun FilterChoice(label: Int, selected: Boolean, onClick: () -> Unit) {
     FilterChip(selected = selected, onClick = onClick, label = { Text(stringResource(label)) })
 }
 
 @Composable
-internal fun rangeSummary(from: String?, to: String?, empty: Int, pair: Int = R.string.filter_range_pair): String = when {
+private fun rangeSummary(from: String?, to: String?, empty: Int, pair: Int = R.string.filter_range_pair): String = when {
     from != null && to != null -> stringResource(pair, from, to)
     from != null -> stringResource(R.string.filter_from_value, from)
     to != null -> stringResource(R.string.filter_to_value, to)

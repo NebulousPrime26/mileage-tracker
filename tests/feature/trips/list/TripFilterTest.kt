@@ -1,24 +1,20 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
 import com.nebulousprime26.mileage_tracker.data.database.Trip
-import java.time.Instant
-import java.time.YearMonth
-import java.time.ZoneId
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 class TripFilterTest {
     @Test
-    fun `a month preset includes the whole local month across a clock change`() {
-        val march = YearMonth.of(2026, 3).millisRange(ZoneId.of("Europe/Amsterdam"))
-        val start = Instant.parse("2026-02-28T23:00:00Z").toEpochMilli()
-        val next = Instant.parse("2026-03-31T22:00:00Z").toEpochMilli()
-        val trips = listOf(start - 1, start, next - 1, next).mapIndexed { i, time -> trip(i.toLong(), startDate = time) }
+    fun `from and to dates can be used independently and include their boundary`() {
+        val before = trip(id = 1, startDate = 99)
+        val boundary = trip(id = 2, startDate = 100)
+        val after = trip(id = 3, startDate = 101)
+        val trips = listOf(before, boundary, after)
 
-        assertEquals(listOf(start, next - 1), trips.applyFilter(
-            TripFilterSpec(startDateFrom = march.first, startDateTo = march.last)
-        ).map { it.startDate })
+        assertEquals(listOf(boundary, after), trips.applyFilter(TripFilterSpec(startDateFrom = 100)))
+        assertEquals(listOf(before, boundary), trips.applyFilter(TripFilterSpec(startDateTo = 100)))
     }
 
     @Test
