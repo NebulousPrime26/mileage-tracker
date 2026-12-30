@@ -4,20 +4,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,14 +31,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -48,13 +48,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nebulousprime26.mileage_tracker.R
-import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 import com.nebulousprime26.mileage_tracker.feature.trips.TripsViewModel
 import java.time.ZoneId
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TripsScreen(
     viewModel: TripsViewModel,
@@ -69,8 +68,6 @@ fun TripsScreen(
     val listState = rememberLazyListState()
     var showFilterSheet by rememberSaveable { mutableStateOf(false) }
     var tripPendingDelete by remember { mutableStateOf<Trip?>(null) }
-    var fabHeight by remember { mutableIntStateOf(0) }
-    val fabClearance = with(LocalDensity.current) { fabHeight.toDp() }.coerceAtLeast(56.dp) + 32.dp
 
     val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
     val zone = ZoneId.systemDefault()
@@ -114,45 +111,40 @@ fun TripsScreen(
                     )
                 }
             },
-            floatingActionButtonPosition = FabPosition.Center,
-            floatingActionButton = {
-                val addButton: @Composable () -> Unit = {
-                    ExtendedFloatingActionButton(
-                        onClick = onAddTrip,
-                        modifier = Modifier.wrapContentWidth(if (fabOnRight) Alignment.End else Alignment.Start),
-                        icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                        text = { Text(stringResource(R.string.trips_add)) },
-                    )
-                }
-                val filterButton: @Composable () -> Unit = {
+            bottomBar = {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth()
+                        .windowInsetsPadding(BottomAppBarDefaults.windowInsets)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, if (fabOnRight) Alignment.End else Alignment.Start),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val addButton: @Composable () -> Unit = {
+                        ExtendedFloatingActionButton(
+                            onClick = onAddTrip,
+                            modifier = Modifier.align(Alignment.CenterVertically),
+                            icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                            text = { Text(stringResource(R.string.trips_add)) },
+                        )
+                    }
+                    if (!fabOnRight) addButton()
                     FilledTonalButton(
                         onClick = { showFilterSheet = true },
-                        modifier = Modifier.wrapContentWidth(if (fabOnRight) Alignment.Start else Alignment.End),
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     ) {
                         Text(
                             if (filterSpec.isActive) stringResource(R.string.trips_filter_with_count, filterSpec.activeCount)
                             else stringResource(R.string.trips_filter),
                         )
                     }
-                }
-                AdaptiveRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).onSizeChanged { fabHeight = it.height },
-                    equalWidth = false,
-                ) {
-                    if (fabOnRight) {
-                        filterButton()
-                        addButton()
-                    } else {
-                        addButton()
-                        filterButton()
-                    }
+                    if (fabOnRight) addButton()
                 }
             },
         ) { padding ->
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = fabClearance),
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
                 if (filterSpec.isActive) {
                     item(key = "filters") {
