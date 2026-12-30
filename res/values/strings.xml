@@ -44,6 +44,7 @@
         <item quantity="one">%1$d trip</item>
         <item quantity="other">%1$d trips</item>
     </plurals>
+    <string name="trips_count_shown">%1$d of %2$s shown</string>
     <string name="trips_delete">Delete</string>
     <string name="trips_draft_badge">DRAFT</string>
     <string name="trips_km_suffix">%1$s km</string>

@@ -44,6 +44,7 @@
         <item quantity="one">%1$d rit</item>
         <item quantity="other">%1$d ritten</item>
     </plurals>
+    <string name="trips_count_shown">%1$d van %2$s zichtbaar</string>
     <string name="trips_delete">Verwijderen</string>
     <string name="trips_draft_badge">CONCEPT</string>
     <string name="trips_km_suffix">%1$s km</string>
