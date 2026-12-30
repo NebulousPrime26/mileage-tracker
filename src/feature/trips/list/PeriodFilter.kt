@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.time.endOfDayLocal
@@ -61,7 +63,8 @@ private fun DateField(label: Int, date: String?, onClick: () -> Unit, onClear: (
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
         ) {
-            Text(stringResource(R.string.filter_date_value, title, date ?: stringResource(R.string.filter_any)))
+            val description = stringResource(R.string.filter_date_value, title, date ?: stringResource(R.string.filter_any))
+            Text(date ?: description, modifier = Modifier.clearAndSetSemantics { contentDescription = description })
         }
         if (date != null) {
             IconButton(onClick = onClear) {
