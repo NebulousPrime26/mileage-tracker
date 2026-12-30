@@ -1,3 +1,22 @@
+## [0.1.0] - 2026-12-30
+
+### Toegevoegd
+- Bekijk vooraf hoeveel ritten aan je filters voldoen. De rittenlijst toont bijvoorbeeld 6/24.
+- Je filters en plek in de lijst blijven bewaard na bewerken of een bezoek aan Statistieken.
+
+### Gewijzigd
+- In de vernieuwde rittenlijst staan ritten per dag bij elkaar. Tik op een rit om die te bewerken.
+- Ritten over middernacht tonen de aankomstdatum; concepten tonen geen afstand.
+- Herinrichting van de ritfilter functionaliteit.
+
+### Opgelost
+- Het filtervenster flitst niet meer in beeld wanneer je de rittenlijst opent.
+- Filter en Nieuwe rit bedekken de rittenlijst niet meer.
+- Verduidelijking van de rit tijd velden.
+
+### Verwijderd
+- De verouderde afhankelijkheid material-icons-core is vervangen door meegeleverde Material Symbols.
+
 ## [0.0.7] - 2026-12-27
 
 ### Toegevoegd
