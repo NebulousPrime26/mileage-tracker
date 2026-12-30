@@ -1,5 +1,6 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -33,7 +34,7 @@ internal fun PeriodFilter(
     invalidDates: Boolean,
 ) {
     var pickingStart by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
+    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 128.dp) {
         DateField(R.string.filter_from, from?.let(format::dateLabel), onClick = { pickingStart = true }, onClear = { onChange(null, to) })
         DateField(R.string.filter_to, to?.let(format::dateLabel), onClick = { pickingStart = false }, onClear = { onChange(from, null) })
     }
@@ -55,7 +56,11 @@ internal fun PeriodFilter(
 private fun DateField(label: Int, date: String?, onClick: () -> Unit, onClear: () -> Unit) {
     val title = stringResource(label)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = onClick, modifier = Modifier.weight(1f)) {
+        OutlinedButton(
+            onClick = onClick,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        ) {
             Text(stringResource(R.string.filter_date_value, title, date ?: stringResource(R.string.filter_any)))
         }
         if (date != null) {

@@ -1,6 +1,5 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,9 +23,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -92,11 +94,11 @@ internal fun TripFilterSheet(
     ) {
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp)) {
             Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(stringResource(R.string.filter_title), style = MaterialTheme.typography.titleLarge)
-                FilterGroup {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilterHeading(R.string.filter_section_dates)
                     PeriodFilter(
                         from = spec.startDateFrom, to = spec.startDateTo, format = format,
@@ -104,9 +106,9 @@ internal fun TripFilterSheet(
                         invalidDates = invalidDates,
                     )
                 }
-                FilterGroup {
-                    FilterHeading(R.string.filter_section_category)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilterHeading(R.string.filter_section_category, Modifier.align(Alignment.CenterVertically))
                         FilterChoice(R.string.filter_category_both, spec.privateOnly == null) {
                             edits = edits.copy(privateOnly = null)
                         }
@@ -117,14 +119,21 @@ internal fun TripFilterSheet(
                             edits = edits.copy(privateOnly = true)
                         }
                     }
-                    HorizontalDivider()
                     SettingToggle(stringResource(R.string.filter_hide_drafts), null, spec.hideDrafts) {
                         edits = edits.copy(hideDrafts = it)
                     }
                 }
-                FilterGroup {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FilterHeading(R.string.filter_plate, Modifier.align(Alignment.CenterVertically))
+                    FilterField(
+                        R.string.filter_plate, spec.licensePlateContains,
+                        modifier = Modifier.width(128.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
+                        externalLabel = true,
+                    ) { edits = edits.copy(licensePlateContains = it) }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilterHeading(R.string.filter_section_route)
-                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 144.dp) {
+                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 128.dp) {
                         FilterField(R.string.filter_from, spec.startPostalContains) {
                             edits = edits.copy(startPostalContains = it)
                         }
@@ -133,22 +142,7 @@ internal fun TripFilterSheet(
                         }
                     }
                 }
-                FilterGroup {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        FilterHeading(R.string.filter_plate, Modifier.align(Alignment.CenterVertically))
-                        val plateLabel = stringResource(R.string.filter_plate)
-                        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-                        OutlinedTextField(
-                            value = spec.licensePlateContains,
-                            onValueChange = { edits = edits.copy(licensePlateContains = it) },
-                            modifier = Modifier.width(128.dp * fontScale).semantics { contentDescription = plateLabel },
-                            placeholder = { Text(stringResource(R.string.filter_any)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                        )
-                    }
-                }
-                FilterGroup {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilterHeading(R.string.filter_section_distance)
                     AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 130.dp) {
                         FilterField(R.string.filter_min_km, minText, numeric = true, isError = invalidMin) { minText = it }
@@ -182,16 +176,6 @@ internal fun TripFilterSheet(
 }
 
 @Composable
-private fun FilterGroup(content: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) { content() }
-}
-
-@Composable
 private fun FilterHeading(label: Int, modifier: Modifier = Modifier) {
     Text(
         stringResource(label),
@@ -208,17 +192,33 @@ private fun FilterChoice(label: Int, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun FilterField(label: Int, value: String, numeric: Boolean = false, isError: Boolean = false, onChange: (String) -> Unit) {
+private fun FilterField(
+    label: Int,
+    value: String,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    numeric: Boolean = false,
+    isError: Boolean = false,
+    externalLabel: Boolean = false,
+    onChange: (String) -> Unit,
+) {
     val title = stringResource(label)
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(title) },
-        trailingIcon = if (value.isEmpty()) null else {
+        modifier = if (externalLabel) modifier.semantics { contentDescription = title } else modifier,
+        label = if (externalLabel) null else { { Text(title) } },
+        placeholder = { Text(stringResource(R.string.filter_any), style = MaterialTheme.typography.bodyMedium) },
+        textStyle = MaterialTheme.typography.bodyMedium,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            errorContainerColor = Color.Transparent,
+            unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+        ),
+        trailingIcon = if (value.isEmpty() || externalLabel) null else {
             {
                 IconButton(onClick = { onChange("") }) {
-                    Icon(Icons.Filled.Close, stringResource(R.string.filter_clear_field, title))
+                    Icon(Icons.Filled.Close, stringResource(R.string.filter_clear_field, title), Modifier.size(16.dp))
                 }
             }
         },
