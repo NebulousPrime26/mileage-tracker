@@ -23,7 +23,13 @@ class TripLogFormatTest {
     fun `an overnight trip belongs to its local start day and shows the end date`() {
         assertEquals(LocalDate.of(2026, 12, 28), format.day(start))
         assertEquals(LocalDate.of(2026, 12, 29), format.day(nextDay))
-        assertEquals("23:30 – ${format.dateLabel(nextDay)} 00:15", format.timeRange(trip, false))
+        assertEquals("23:30 – ${format.dayHeading(format.day(nextDay), compact = true)} 00:15", format.timeRange(trip, false))
+    }
+
+    @Test
+    fun `English period filters show the local day before the month and a comma before the year`() {
+        val english = TripLogFormat(Locale.US, ZoneId.of("Europe/Amsterdam"))
+        assertEquals("29 Dec, 2026", english.periodDateLabel(nextDay))
     }
 
     @Test
@@ -41,7 +47,7 @@ class TripLogFormatTest {
     fun `a draft without an end time does not repeat the start as an arrival`() {
         val draft = trip.copy(isDraft = true, endDate = start)
         assertEquals("23:30", format.timeRange(draft, false))
-        assertEquals("${format.dateLabel(start)} 23:30", format.timeRange(draft, true))
+        assertEquals("${format.dayHeading(format.day(start), compact = true)} 23:30", format.timeRange(draft, true))
     }
 
     @Test

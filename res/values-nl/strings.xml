@@ -61,7 +61,7 @@
     <string name="filter_section_category">Rittype</string>
     <string name="filter_clear_field">Wissen: %1$s</string>
     <string name="filter_date_value">%1$s: %2$s</string>
-    <string name="filter_clear_date">Datum wissen: %1$s</string>
+    <string name="filter_any_date">Elke datum</string>
     <string name="filter_date_order">De einddatum mag niet vóór de begindatum liggen.</string>
     <string name="filter_distance_invalid">Vul een afstand van 0 km of meer in.</string>
     <string name="filter_distance_order">De maximale afstand mag niet kleiner zijn dan de minimale afstand.</string>

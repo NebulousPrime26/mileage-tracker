@@ -61,7 +61,7 @@
     <string name="filter_section_category">Trip type</string>
     <string name="filter_clear_field">Clear: %1$s</string>
     <string name="filter_date_value">%1$s: %2$s</string>
-    <string name="filter_clear_date">Clear date: %1$s</string>
+    <string name="filter_any_date">Any date</string>
     <string name="filter_date_order">End date must be on or after the start date.</string>
     <string name="filter_distance_invalid">Enter a distance of 0 km or more.</string>
     <string name="filter_distance_order">Maximum distance must be at least the minimum.</string>

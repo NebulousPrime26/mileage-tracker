@@ -16,6 +16,7 @@ import com.nebulousprime26.mileage_tracker.core.time.toUtcDateMillis
 internal fun FilterDateDialog(
     initialLocalMillis: Long?,
     onDateSelected: (Long) -> Unit,
+    onClear: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val state = rememberDatePickerState(
@@ -31,6 +32,12 @@ internal fun FilterDateDialog(
             }) { Text(stringResource(R.string.common_ok)) }
         },
         dismissButton = {
+            if (onClear != null) {
+                TextButton(onClick = {
+                    onClear()
+                    onDismiss()
+                }) { Text(stringResource(R.string.filter_any_date)) }
+            }
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
     ) {

@@ -14,6 +14,11 @@ import java.util.Locale
 internal class TripLogFormat(locale: Locale, private val zone: ZoneId) {
     private val fullDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)
     private val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+    private val periodDate = if (locale.language == Locale.ENGLISH.language) {
+        DateTimeFormatter.ofPattern("d MMM, yyyy", locale)
+    } else {
+        date
+    }
     private val time = DateTimeFormatter.ofPattern("HH:mm", locale)
     private val distance = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
     private val inputBound = NumberFormat.getNumberInstance(locale).apply {
@@ -26,7 +31,7 @@ internal class TripLogFormat(locale: Locale, private val zone: ZoneId) {
 
     fun dayHeading(day: LocalDate, compact: Boolean): String = (if (compact) date else fullDate).format(day)
 
-    fun dateLabel(millis: Long): String = date.format(day(millis))
+    fun periodDateLabel(millis: Long): String = periodDate.format(day(millis))
 
     fun distanceLabel(km: Double): String = distance.format(km)
 
