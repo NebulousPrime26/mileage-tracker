@@ -1,436 +1,245 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
-import com.nebulousprime26.mileage_tracker.core.ui.FilterDateDialog
 import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
-import com.nebulousprime26.mileage_tracker.core.time.endOfDayLocal
-import com.nebulousprime26.mileage_tracker.core.time.startOfDayLocal
+import com.nebulousprime26.mileage_tracker.data.database.Trip
 
-private const val FILTER_SHEET_ANIM_MS = 350
-private const val FILTER_SHEET_SNAP_MS = 200
-private const val DISMISS_THRESHOLD_FRACTION = 0.3f
-private const val DISMISS_VELOCITY_THRESHOLD = 800f
+private enum class FilterSection { Period, Route, Vehicle, Distance }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun TripFilterSheet(
-    visible: Boolean,
     initial: TripFilterSpec,
+    trips: List<Trip>,
+    format: TripLogFormat,
     onApply: (TripFilterSpec) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val openFraction = remember { Animatable(0f) }
-    if (!visible && openFraction.value == 0f) return
-
-    val scope = rememberCoroutineScope()
-
-    var spec by remember { mutableStateOf(initial) }
-    LaunchedEffect(visible) {
-        if (visible) spec = initial
-        openFraction.animateTo(
-            targetValue = if (visible) 1f else 0f,
-            animationSpec = tween(FILTER_SHEET_ANIM_MS, easing = FastOutSlowInEasing),
-        )
+    var edits by rememberSaveable { mutableStateOf(initial) }
+    var minText by rememberSaveable { mutableStateOf(format.distanceInput(initial.minDistanceKm)) }
+    var maxText by rememberSaveable { mutableStateOf(format.distanceInput(initial.maxDistanceKm)) }
+    var expanded by rememberSaveable { mutableStateOf<FilterSection?>(null) }
+    fun toggle(section: FilterSection) {
+        expanded = if (expanded == section) null else section
     }
 
-    var showStartDatePicker by remember { mutableStateOf(false) }
-    var showEndDatePicker by remember { mutableStateOf(false) }
-
-    var sheetHeightPx by remember { mutableStateOf(0f) }
-    val progress = openFraction.value
-
-    val scrimInteraction = remember { MutableInteractionSource() }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (progress > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f * progress),
-                    )
-                    .clickable(
-                        interactionSource = scrimInteraction,
-                        indication = null,
-                        onClick = onDismiss,
-                    ),
-            )
+    val min = remember(minText, format) { format.parseDistanceInput(minText) }
+    val max = remember(maxText, format) { format.parseDistanceInput(maxText) }
+    val invalidMin = minText.isNotBlank() && min == null
+    val invalidMax = maxText.isNotBlank() && max == null
+    val reversedDistance = min != null && max != null && min > max
+    val distanceError = when {
+        invalidMin || invalidMax -> R.string.filter_distance_invalid
+        reversedDistance -> R.string.filter_distance_order
+        else -> null
+    }
+    val spec = edits.copy(minDistanceKm = min, maxDistanceKm = max)
+    val invalidDates = spec.startDateFrom != null && spec.startDateTo != null && spec.startDateFrom > spec.startDateTo
+    val valid = !invalidDates && distanceError == null
+    val count = remember(trips, spec, valid) {
+        when {
+            !valid -> null
+            !spec.isActive -> trips.size
+            else -> trips.count { it.matches(spec) }
         }
+    }
 
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .onSizeChanged { sheetHeightPx = it.height.toFloat() }
-                .graphicsLayer { translationY = size.height * (1f - openFraction.value) }
-                .draggable(
-                    enabled = visible,
-                    orientation = Orientation.Vertical,
-                    state = rememberDraggableState { delta ->
-                        if (sheetHeightPx > 0f) {
-                            val target = (openFraction.value - delta / sheetHeightPx).coerceIn(0f, 1f)
-                            scope.launch { openFraction.snapTo(target) }
-                        }
-                    },
-                    onDragStopped = { velocity ->
-                        scope.launch {
-                            val pastDistance = (1f - openFraction.value) > DISMISS_THRESHOLD_FRACTION
-                            val pastVelocity = velocity > DISMISS_VELOCITY_THRESHOLD
-                            if (pastDistance || pastVelocity) {
-                                openFraction.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = tween(
-                                        FILTER_SHEET_SNAP_MS,
-                                        easing = FastOutSlowInEasing,
-                                    ),
-                                )
-                                onApply(spec)
-                            } else {
-                                openFraction.animateTo(
-                                    targetValue = 1f,
-                                    animationSpec = tween(
-                                        FILTER_SHEET_SNAP_MS,
-                                        easing = FastOutSlowInEasing,
-                                    ),
-                                )
-                            }
-                        }
-                    },
-                ),
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            tonalElevation = 3.dp,
-        ) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+    ) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp)) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .imePadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 12.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .width(32.dp)
-                            .height(4.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    .copy(alpha = 0.4f),
-                                shape = RoundedCornerShape(2.dp),
-                            ),
-                    )
+                AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
+                    Text(stringResource(R.string.filter_title), style = MaterialTheme.typography.titleLarge)
+                    TextButton(
+                        enabled = spec.isActive || !valid,
+                        onClick = {
+                            edits = TripFilterSpec()
+                            minText = ""
+                            maxText = ""
+                            expanded = null
+                        },
+                    ) { Text(stringResource(R.string.filter_reset)) }
                 }
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                ) {
-                    AdaptiveRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        equalWidth = false,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.filter_title),
-                            style = MaterialTheme.typography.titleLarge,
+                PeriodFilter(
+                    spec = spec, format = format, expanded = expanded == FilterSection.Period,
+                    onToggle = { toggle(FilterSection.Period) },
+                    onChange = { from, to -> edits = edits.copy(startDateFrom = from, startDateTo = to) },
+                    invalidDates = invalidDates,
+                )
+                AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
+                    Text(stringResource(R.string.filter_section_category))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChoice(R.string.filter_category_both, spec.privateOnly == null) {
+                            edits = edits.copy(privateOnly = null)
+                        }
+                        FilterChoice(R.string.filter_category_business, spec.privateOnly == false) {
+                            edits = edits.copy(privateOnly = false)
+                        }
+                        FilterChoice(R.string.filter_category_private, spec.privateOnly == true) {
+                            edits = edits.copy(privateOnly = true)
+                        }
+                    }
+                }
+                SettingToggle(stringResource(R.string.filter_hide_drafts), null, spec.hideDrafts) {
+                    edits = edits.copy(hideDrafts = it)
+                }
+                HorizontalDivider()
+                FilterRow(
+                    stringResource(R.string.filter_section_route),
+                    rangeSummary(
+                        spec.startPostalContains.takeIf { it.isNotBlank() },
+                        spec.endPostalContains.takeIf { it.isNotBlank() },
+                        R.string.filter_any_route, R.string.filter_route_pair,
+                    ),
+                    expanded == FilterSection.Route,
+                ) { toggle(FilterSection.Route) }
+                if (expanded == FilterSection.Route) {
+                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 160.dp) {
+                        FilterField(R.string.filter_start_postal, spec.startPostalContains) {
+                            edits = edits.copy(startPostalContains = it)
+                        }
+                        FilterField(R.string.filter_end_postal, spec.endPostalContains) {
+                            edits = edits.copy(endPostalContains = it)
+                        }
+                    }
+                }
+                FilterRow(
+                    stringResource(R.string.filter_section_vehicle),
+                    spec.licensePlateContains.ifBlank { stringResource(R.string.filter_any_plate) },
+                    expanded == FilterSection.Vehicle,
+                ) { toggle(FilterSection.Vehicle) }
+                if (expanded == FilterSection.Vehicle) {
+                    FilterField(R.string.filter_plate, spec.licensePlateContains) {
+                        edits = edits.copy(licensePlateContains = it)
+                    }
+                }
+                FilterRow(
+                    stringResource(R.string.filter_section_distance),
+                    when {
+                        distanceError != null -> stringResource(distanceError)
+                        min == null && max == null -> stringResource(R.string.filter_any_distance)
+                        else -> stringResource(
+                            R.string.trips_km_suffix,
+                            rangeSummary(min?.let(format::filterBound), max?.let(format::filterBound), R.string.filter_any_distance),
                         )
-                        TextButton(
-                            onClick = { spec = TripFilterSpec() },
-                            enabled = spec.isActive,
-                        ) {
-                            Text(stringResource(R.string.filter_reset))
-                        }
-                    }
-
-                    FilterSection(label = stringResource(R.string.filter_section_dates)) {
-                        AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
-                            DateField(
-                                label = stringResource(R.string.filter_from),
-                                millis = spec.startDateFrom,
-                                onClick = { showStartDatePicker = true },
-                            )
-                            DateField(
-                                label = stringResource(R.string.filter_to),
-                                millis = spec.startDateTo,
-                                onClick = { showEndDatePicker = true },
-                            )
-                        }
-                    }
-
-                    FilterSection(label = stringResource(R.string.filter_section_route)) {
-                        AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
-                            CompactField(
-                                value = spec.startPostalContains,
-                                onValueChange = {
-                                    spec = spec.copy(startPostalContains = it)
-                                },
-                                label = stringResource(R.string.filter_start_postal),
-                            )
-                            CompactField(
-                                value = spec.endPostalContains,
-                                onValueChange = {
-                                    spec = spec.copy(endPostalContains = it)
-                                },
-                                label = stringResource(R.string.filter_end_postal),
-                            )
-                        }
-                    }
-
-                    FilterSection(label = stringResource(R.string.filter_section_vehicle)) {
-                        AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
-                            CompactField(
-                                value = spec.licensePlateContains,
-                                onValueChange = {
-                                    spec = spec.copy(licensePlateContains = it)
-                                },
-                                label = stringResource(R.string.filter_plate),
-                            )
-                            CompactNumberField(
-                                value = spec.minDistanceKm,
-                                onValueChange = { spec = spec.copy(minDistanceKm = it) },
-                                label = stringResource(R.string.filter_min_km),
-                            )
-                            CompactNumberField(
-                                value = spec.maxDistanceKm,
-                                onValueChange = { spec = spec.copy(maxDistanceKm = it) },
-                                label = stringResource(R.string.filter_max_km),
-                            )
-                        }
-                    }
-
-                    FilterSection(label = stringResource(R.string.filter_section_category)) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                CategoryChip(
-                                    label = stringResource(R.string.filter_category_both),
-                                    selected = spec.privateOnly == null,
-                                ) { spec = spec.copy(privateOnly = null) }
-                                CategoryChip(
-                                    label = stringResource(R.string.filter_category_private),
-                                    selected = spec.privateOnly == true,
-                                ) { spec = spec.copy(privateOnly = true) }
-                                CategoryChip(
-                                    label = stringResource(R.string.filter_category_business),
-                                    selected = spec.privateOnly == false,
-                                ) { spec = spec.copy(privateOnly = false) }
-                            }
-                            SettingToggle(
-                                title = stringResource(R.string.filter_hide_drafts),
-                                explanation = null,
-                                checked = spec.hideDrafts,
-                                onToggle = { spec = spec.copy(hideDrafts = it) },
-                            )
-                        }
-                    }
-
-                    AdaptiveRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                        spacing = 12.dp,
-                    ) {
-                        OutlinedButton(
-                            onClick = onDismiss,
-                        ) {
-                            Text(stringResource(R.string.common_cancel), textAlign = TextAlign.Center)
-                        }
-                        Button(
-                            onClick = { onApply(spec) },
-                        ) {
-                            Text(stringResource(R.string.filter_apply), textAlign = TextAlign.Center)
+                    },
+                    expanded == FilterSection.Distance,
+                ) { toggle(FilterSection.Distance) }
+                if (expanded == FilterSection.Distance) {
+                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 130.dp) {
+                        FilterField(R.string.filter_min_km, minText, numeric = true, isError = invalidMin) { minText = it }
+                        FilterField(R.string.filter_max_km, maxText, numeric = true, isError = invalidMax || reversedDistance) {
+                            maxText = it
                         }
                     }
                 }
             }
+            Button(
+                onClick = { onApply(spec) },
+                enabled = valid,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            ) {
+                val label = if (count == null) stringResource(R.string.filter_check)
+                    else pluralStringResource(R.plurals.filter_show_trips, count, count)
+                Text(label)
+            }
         }
     }
+}
 
-    if (showStartDatePicker) {
-        FilterDateDialog(
-            initialLocalMillis = spec.startDateFrom,
-            onDateSelected = { spec = spec.copy(startDateFrom = startOfDayLocal(it)) },
-            onDismiss = { showStartDatePicker = false },
-        )
-    }
-
-    if (showEndDatePicker) {
-        FilterDateDialog(
-            initialLocalMillis = spec.startDateTo,
-            onDateSelected = { spec = spec.copy(startDateTo = endOfDayLocal(it)) },
-            onDismiss = { showEndDatePicker = false },
-        )
+@Composable
+internal fun FilterRow(title: String, summary: String, expanded: Boolean, onToggle: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(
+            role = Role.Button,
+            onClickLabel = stringResource(if (expanded) R.string.filter_collapse else R.string.filter_expand),
+            onClick = onToggle,
+        ).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AdaptiveRow(modifier = Modifier.weight(1f), equalWidth = false) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Filled.KeyboardArrowDown, null, modifier = Modifier.rotate(if (expanded) 180f else 0f))
     }
 }
 
 @Composable
-private fun FilterSection(
-    label: String,
-    content: @Composable () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-            color = MaterialTheme.colorScheme.primary,
-        )
-        content()
-    }
+internal fun FilterChoice(label: Int, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(stringResource(label)) })
 }
 
 @Composable
-private fun DateField(
-    label: String,
-    millis: Long?,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val formatter = remember { SimpleDateFormat("d MMM yyyy", Locale.getDefault()) }
-    val text = millis?.let { formatter.format(Date(it)) } ?: ""
-
-    Box(modifier = modifier) {
-        OutlinedTextField(
-            value = text,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            placeholder = { Text(stringResource(R.string.filter_any)) },
-            trailingIcon = {
-                Icon(
-                    imageVector = Icons.Filled.DateRange,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-            singleLine = false,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .clickable(onClick = onClick),
-        )
-    }
+internal fun rangeSummary(from: String?, to: String?, empty: Int, pair: Int = R.string.filter_range_pair): String = when {
+    from != null && to != null -> stringResource(pair, from, to)
+    from != null -> stringResource(R.string.filter_from_value, from)
+    to != null -> stringResource(R.string.filter_to_value, to)
+    else -> stringResource(empty)
 }
 
 @Composable
-private fun CompactField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
+private fun FilterField(label: Int, value: String, numeric: Boolean = false, isError: Boolean = false, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
+        onValueChange = onChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(label)) },
         singleLine = true,
-        textStyle = MaterialTheme.typography.bodyMedium,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Characters,
-        ),
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun CompactNumberField(
-    value: Double?,
-    onValueChange: (Double?) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = value?.toString() ?: "",
-        onValueChange = { text -> onValueChange(text.toDoubleOrNull()) },
-        label = { Text(label) },
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyMedium,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun CategoryChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
+        isError = isError,
+        keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal)
+        else KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
     )
 }

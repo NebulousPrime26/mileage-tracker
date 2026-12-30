@@ -1,6 +1,5 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -67,7 +66,7 @@ fun TripsScreen(
     val trips by viewModel.trips.collectAsStateWithLifecycle()
     var filterSpec by rememberSaveable { mutableStateOf(TripFilterSpec()) }
     val listState = rememberLazyListState()
-    var showFilterSheet by remember { mutableStateOf(false) }
+    var showFilterSheet by rememberSaveable { mutableStateOf(false) }
     var tripPendingDelete by remember { mutableStateOf<Trip?>(null) }
     var fabHeight by remember { mutableIntStateOf(0) }
     val fabClearance = with(LocalDensity.current) { fabHeight.toDp() }.coerceAtLeast(56.dp) + 32.dp
@@ -86,7 +85,6 @@ fun TripsScreen(
         showFilterSheet = false
     }
 
-    BackHandler(enabled = showFilterSheet) { showFilterSheet = false }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val compact = maxWidth <= 360.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         Scaffold(
@@ -190,12 +188,15 @@ fun TripsScreen(
             }
         }
 
-        TripFilterSheet(
-            visible = showFilterSheet,
-            initial = filterSpec,
-            onApply = ::applyFilter,
-            onDismiss = { showFilterSheet = false },
-        )
+        if (showFilterSheet) {
+            TripFilterSheet(
+                initial = filterSpec,
+                trips = trips,
+                format = format,
+                onApply = ::applyFilter,
+                onDismiss = { showFilterSheet = false },
+            )
+        }
     }
     tripPendingDelete?.let { trip ->
         DeleteConfirmDialog(trip, format, onConfirm = {
