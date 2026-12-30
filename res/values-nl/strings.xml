@@ -56,7 +56,7 @@
     <string name="filter_title">Ritten filteren</string>
     <string name="filter_section_dates">Periode</string>
     <string name="filter_section_route">Route (postcodes)</string>
-    <string name="filter_section_distance">Afstand</string>
+    <string name="filter_section_distance">Gereden afstand</string>
     <string name="filter_section_category">Rittype</string>
     <string name="filter_clear_field">Wissen: %1$s</string>
     <string name="filter_date_value">%1$s: %2$s</string>
@@ -75,6 +75,8 @@
     <string name="filter_start_postal">Start postcode</string>
     <string name="filter_end_postal">Eind postcode</string>
     <string name="filter_plate">Kenteken</string>
+    <string name="filter_min">Min</string>
+    <string name="filter_max">Max</string>
     <string name="filter_min_km">Min. km</string>
     <string name="filter_max_km">Max. km</string>
     <string name="filter_category_both">Alle</string>

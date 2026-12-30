@@ -107,16 +107,18 @@ internal fun TripFilterSheet(
                     )
                 }
                 Column {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FilterHeading(R.string.filter_section_category, Modifier.align(Alignment.CenterVertically))
-                        FilterChoice(R.string.filter_category_both, spec.privateOnly == null) {
-                            edits = edits.copy(privateOnly = null)
-                        }
-                        FilterChoice(R.string.filter_category_business, spec.privateOnly == false) {
-                            edits = edits.copy(privateOnly = false)
-                        }
-                        FilterChoice(R.string.filter_category_private, spec.privateOnly == true) {
-                            edits = edits.copy(privateOnly = true)
+                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
+                        FilterHeading(R.string.filter_section_category)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+                            FilterChoice(R.string.filter_category_both, spec.privateOnly == null) {
+                                edits = edits.copy(privateOnly = null)
+                            }
+                            FilterChoice(R.string.filter_category_business, spec.privateOnly == false) {
+                                edits = edits.copy(privateOnly = false)
+                            }
+                            FilterChoice(R.string.filter_category_private, spec.privateOnly == true) {
+                                edits = edits.copy(privateOnly = true)
+                            }
                         }
                     }
                     SettingToggle(stringResource(R.string.filter_hide_drafts), null, spec.hideDrafts) {
@@ -145,8 +147,8 @@ internal fun TripFilterSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilterHeading(R.string.filter_section_distance)
                     AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 130.dp) {
-                        FilterField(R.string.filter_min_km, minText, numeric = true, isError = invalidMin) { minText = it }
-                        FilterField(R.string.filter_max_km, maxText, numeric = true, isError = invalidMax || reversedDistance) {
+                        FilterField(R.string.filter_min, minText, numeric = true, isError = invalidMin) { minText = it }
+                        FilterField(R.string.filter_max, maxText, numeric = true, isError = invalidMax || reversedDistance) {
                             maxText = it
                         }
                     }
