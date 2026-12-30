@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -40,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +54,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
-import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
 import com.nebulousprime26.mileage_tracker.data.database.Trip
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -106,24 +110,31 @@ internal fun TripFilterSheet(
                         invalidDates = invalidDates,
                     )
                 }
-                Column {
-                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
-                        FilterHeading(R.string.filter_section_category)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
-                            FilterChoice(R.string.filter_category_both, spec.privateOnly == null) {
-                                edits = edits.copy(privateOnly = null)
-                            }
-                            FilterChoice(R.string.filter_category_business, spec.privateOnly == false) {
-                                edits = edits.copy(privateOnly = false)
-                            }
-                            FilterChoice(R.string.filter_category_private, spec.privateOnly == true) {
-                                edits = edits.copy(privateOnly = true)
-                            }
+                AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
+                    FilterHeading(R.string.filter_section_category)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+                        FilterChoice(R.string.filter_category_both, spec.privateOnly == null) {
+                            edits = edits.copy(privateOnly = null)
+                        }
+                        FilterChoice(R.string.filter_category_business, spec.privateOnly == false) {
+                            edits = edits.copy(privateOnly = false)
+                        }
+                        FilterChoice(R.string.filter_category_private, spec.privateOnly == true) {
+                            edits = edits.copy(privateOnly = true)
                         }
                     }
-                    SettingToggle(stringResource(R.string.filter_hide_drafts), null, spec.hideDrafts) {
-                        edits = edits.copy(hideDrafts = it)
-                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                        value = spec.hideDrafts,
+                        role = Role.Switch,
+                        onValueChange = { edits = edits.copy(hideDrafts = it) },
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterHeading(R.string.filter_hide_drafts, Modifier.weight(1f))
+                    Switch(checked = spec.hideDrafts, onCheckedChange = null)
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     FilterHeading(R.string.filter_plate, Modifier.align(Alignment.CenterVertically))
