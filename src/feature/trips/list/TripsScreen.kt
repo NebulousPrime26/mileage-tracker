@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -17,11 +18,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,34 +106,47 @@ fun TripsScreen(
                             TextButton(onClick = onStats) { Text(stringResource(R.string.trips_stats)) }
                         },
                     )
-                    AdaptiveRow(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        equalWidth = false,
-                    ) {
-                        Text(
-                            pluralStringResource(R.plurals.trips_count, filteredTrips.size, filteredTrips.size),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        OutlinedButton(onClick = { showFilterSheet = true }) {
-                            val label = if (filterSpec.isActive) {
-                                stringResource(R.string.trips_filter_with_count, filterSpec.activeCount)
-                            } else {
-                                stringResource(R.string.trips_filter)
-                            }
-                            Text(label)
-                        }
-                    }
+                    Text(
+                        pluralStringResource(R.plurals.trips_count, filteredTrips.size, filteredTrips.size),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             },
-            floatingActionButtonPosition = if (fabOnRight) FabPosition.End else FabPosition.Start,
+            floatingActionButtonPosition = FabPosition.Center,
             floatingActionButton = {
-                ExtendedFloatingActionButton(
-                    onClick = onAddTrip,
-                    modifier = Modifier.onSizeChanged { fabHeight = it.height },
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.trips_add)) },
-                )
+                val addButton: @Composable () -> Unit = {
+                    ExtendedFloatingActionButton(
+                        onClick = onAddTrip,
+                        modifier = Modifier.wrapContentWidth(if (fabOnRight) Alignment.End else Alignment.Start),
+                        icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                        text = { Text(stringResource(R.string.trips_add)) },
+                    )
+                }
+                val filterButton: @Composable () -> Unit = {
+                    FilledTonalButton(
+                        onClick = { showFilterSheet = true },
+                        modifier = Modifier.wrapContentWidth(if (fabOnRight) Alignment.Start else Alignment.End),
+                    ) {
+                        Text(
+                            if (filterSpec.isActive) stringResource(R.string.trips_filter_with_count, filterSpec.activeCount)
+                            else stringResource(R.string.trips_filter),
+                        )
+                    }
+                }
+                AdaptiveRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).onSizeChanged { fabHeight = it.height },
+                    equalWidth = false,
+                ) {
+                    if (fabOnRight) {
+                        filterButton()
+                        addButton()
+                    } else {
+                        addButton()
+                        filterButton()
+                    }
+                }
             },
         ) { padding ->
             LazyColumn(
