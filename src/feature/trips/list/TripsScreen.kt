@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -42,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -113,7 +111,7 @@ fun TripsScreen(
                         ExtendedFloatingActionButton(
                             onClick = onAddTrip,
                             modifier = Modifier.align(Alignment.CenterVertically),
-                            icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                            icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
                             text = { Text(stringResource(R.string.trips_add)) },
                         )
                     }
@@ -210,7 +208,7 @@ private fun TripsHeader(total: Int, matching: Int?, compact: Boolean, onBack: ()
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (compact) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back))
+                    Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.common_back))
                 }
             } else {
                 TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) }

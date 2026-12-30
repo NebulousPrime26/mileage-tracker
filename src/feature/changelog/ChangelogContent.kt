@@ -13,14 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,11 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nebulousprime26.mileage_tracker.R
 
 private val SectionIndent = 22.dp
 
@@ -155,12 +149,16 @@ private fun ChangelogBullet(text: String) {
     }
 }
 
-private fun SectionKind.icon(): ImageVector = when (this) {
-    SectionKind.Added      -> Icons.Default.Add
-    SectionKind.Fixed      -> Icons.Default.Check
-    SectionKind.Changed    -> Icons.Default.Edit
-    SectionKind.Removed    -> Icons.Default.Delete
-    SectionKind.Deprecated -> Icons.Default.Warning
-    SectionKind.Security   -> Icons.Default.Lock
-    SectionKind.Other      -> Icons.Default.Star
+@Composable
+private fun SectionKind.icon(): ImageVector {
+    val resource = when (this) {
+        SectionKind.Added      -> R.drawable.ic_add
+        SectionKind.Fixed      -> R.drawable.ic_check
+        SectionKind.Changed    -> R.drawable.ic_edit
+        SectionKind.Removed    -> R.drawable.ic_delete
+        SectionKind.Deprecated -> R.drawable.ic_warning
+        SectionKind.Security   -> R.drawable.ic_lock
+        SectionKind.Other      -> R.drawable.ic_star
+    }
+    return ImageVector.vectorResource(resource)
 }
