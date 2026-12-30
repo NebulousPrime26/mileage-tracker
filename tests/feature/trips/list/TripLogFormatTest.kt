@@ -6,6 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -47,5 +48,18 @@ class TripLogFormatTest {
     fun `a Dutch distance filter shows its exact bound rather than the rounded row value`() {
         assertEquals("12,3", format.distanceLabel(12.34))
         assertEquals("12,34", format.filterBound(12.34))
+    }
+
+    @Test
+    fun `distance edits round trip without grouping and accept a decimal keyboard in either language`() {
+        assertEquals("1234,75", format.distanceInput(1234.75))
+        for (locale in listOf(Locale.UK, Locale.forLanguageTag("nl-NL"))) {
+            val labels = TripLogFormat(locale, ZoneId.of("Europe/Amsterdam"))
+            assertEquals(1234.75, labels.parseDistanceInput(labels.distanceInput(1234.75)))
+            assertEquals(0.5, labels.parseDistanceInput("0,5"))
+            assertEquals(0.5, labels.parseDistanceInput("0.5"))
+            assertNull(labels.parseDistanceInput("12,3.4"))
+            assertNull(labels.parseDistanceInput("-2"))
+        }
     }
 }

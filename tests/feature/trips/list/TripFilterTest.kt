@@ -7,6 +7,17 @@ import kotlin.test.assertSame
 
 class TripFilterTest {
     @Test
+    fun `from and to dates can be used independently and include their boundary`() {
+        val before = trip(id = 1, startDate = 99)
+        val boundary = trip(id = 2, startDate = 100)
+        val after = trip(id = 3, startDate = 101)
+        val trips = listOf(before, boundary, after)
+
+        assertEquals(listOf(boundary, after), trips.applyFilter(TripFilterSpec(startDateFrom = 100)))
+        assertEquals(listOf(before, boundary), trips.applyFilter(TripFilterSpec(startDateTo = 100)))
+    }
+
+    @Test
     fun `blank text is inactive but an explicit business selection counts`() {
         val blank = TripFilterSpec(startPostalContains = "  ", licensePlateContains = "\t")
         assertEquals(0, blank.activeCount)

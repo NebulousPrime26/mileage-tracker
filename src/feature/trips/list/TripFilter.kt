@@ -32,7 +32,7 @@ internal data class TripFilterSpec(
 internal fun List<Trip>.applyFilter(spec: TripFilterSpec): List<Trip> =
     if (!spec.isActive) this else filter { it.matches(spec) }
 
-private fun Trip.matches(spec: TripFilterSpec): Boolean =
+internal fun Trip.matches(spec: TripFilterSpec): Boolean =
     (!spec.hideDrafts || !isDraft) &&
         (spec.startDateFrom == null || startDate >= spec.startDateFrom) &&
         (spec.startDateTo == null || startDate <= spec.startDateTo) &&

@@ -54,23 +54,34 @@
 
     <!-- Filter sheet -->
     <string name="filter_title">Filter trips</string>
-    <string name="filter_reset">Reset</string>
-    <string name="filter_section_dates">DATES</string>
-    <string name="filter_section_route">ROUTE</string>
-    <string name="filter_section_vehicle">VEHICLE &amp; DISTANCE</string>
-    <string name="filter_section_category">CATEGORY</string>
+    <string name="filter_section_dates">Period</string>
+    <string name="filter_section_route">Route (postal codes)</string>
+    <string name="filter_section_distance">Distance Driven</string>
+    <string name="filter_section_category">Trip type</string>
+    <string name="filter_clear_field">Clear: %1$s</string>
+    <string name="filter_date_value">%1$s: %2$s</string>
+    <string name="filter_clear_date">Clear date: %1$s</string>
+    <string name="filter_date_order">End date must be on or after the start date.</string>
+    <string name="filter_distance_invalid">Enter a distance of 0 km or more.</string>
+    <string name="filter_distance_order">Maximum distance must be at least the minimum.</string>
+    <string name="filter_check">Check filters</string>
+    <plurals name="filter_show_trips">
+        <item quantity="one">Show %1$d trip</item>
+        <item quantity="other">Show %1$d trips</item>
+    </plurals>
     <string name="filter_from">From</string>
     <string name="filter_to">To</string>
     <string name="filter_any">Any</string>
     <string name="filter_start_postal">Start postal</string>
     <string name="filter_end_postal">End postal</string>
-    <string name="filter_plate">Plate</string>
+    <string name="filter_plate">License plate</string>
+    <string name="filter_min">Min</string>
+    <string name="filter_max">Max</string>
     <string name="filter_min_km">Min km</string>
     <string name="filter_max_km">Max km</string>
-    <string name="filter_category_both">Both</string>
+    <string name="filter_category_both">All</string>
     <string name="filter_category_private">Private</string>
     <string name="filter_category_business">Business</string>
-    <string name="filter_apply">Apply</string>
     <string name="filter_drafts">Drafts</string>
     <string name="filter_hide_drafts">Hide drafts</string>
 
