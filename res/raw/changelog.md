@@ -1,3 +1,22 @@
+## [0.1.0] - 2026-12-30
+
+### Added
+- Preview filter matches before applying. Trips shows the count as 6/24.
+- Keep your filters and scroll position after editing or visiting Stats.
+
+### Changed
+- The redesigned trip list groups trips by day. Tap a trip to edit it.
+- Overnight trips show arrival dates; drafts hide distances.
+- Redesigned the trip filter functionality.
+
+### Fixed
+- The filter panel no longer flashes on screen when opening the trip list.
+- Filter and Add trip no longer cover the list.
+- Renamed the English trip entry labels of time for clarity.
+
+### Removed
+- Replaced the deprecated material-icons-core dependency with bundled Material Symbols.
+
 ## [0.0.7] - 2026-12-27
 
 ### Added

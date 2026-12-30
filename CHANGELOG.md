@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.0] - 2026-12-30
+
+### Added
+- Preview the number of matching trips before applying filters. The Trips header shows the total when unfiltered and the matching count out of the total when filtered (for example, 6/24).
+- Keep filters and scroll position when returning from trip editing or statistics.
+
+### Changed
+- Group trips by day, newest first. Each row shows the route and license plate together, wraps on narrow screens, and shows the arrival date for overnight trips. Drafts show a badge instead of a distance.
+- Tap a trip to edit it or use its menu to delete it with confirmation. Filter and Add trip now share a bottom bar on the side selected in Settings.
+- Date, route and distance filters accept either bound independently. Choose Any date in the picker to clear a date without changing other filters. Distance inputs accept decimal commas and points; invalid or reversed ranges cannot be applied.
+- Clarified the English trip entry labels to Start time and End time.
+
+### Fixed
+- The filter sheet no longer flashes when opening the trip list. Swiping it closed discards pending edits instead of applying them.
+- Trip rows now scroll above the action buttons rather than underneath them.
+- The release workflow writes signing properties where the module expects them and removes them during cleanup.
+
+### Removed
+- Removed the deprecated `androidx.compose.material:material-icons-core` dependency. The app now bundles only the Material Symbols it uses.
+
 ## [0.0.7] - 2026-12-27
 
 ### Added
