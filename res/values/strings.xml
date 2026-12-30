@@ -73,13 +73,9 @@
     <string name="filter_from">From</string>
     <string name="filter_to">To</string>
     <string name="filter_any">Any</string>
-    <string name="filter_start_postal">Start postal</string>
-    <string name="filter_end_postal">End postal</string>
     <string name="filter_plate">License plate</string>
     <string name="filter_min">Min</string>
     <string name="filter_max">Max</string>
-    <string name="filter_min_km">Min km</string>
-    <string name="filter_max_km">Max km</string>
     <string name="filter_category_both">All</string>
     <string name="filter_category_private">Private</string>
     <string name="filter_category_business">Business</string>

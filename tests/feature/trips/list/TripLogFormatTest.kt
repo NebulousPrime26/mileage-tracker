@@ -47,7 +47,7 @@ class TripLogFormatTest {
     @Test
     fun `a Dutch distance filter shows its exact bound rather than the rounded row value`() {
         assertEquals("12,3", format.distanceLabel(12.34))
-        assertEquals("12,34", format.filterBound(12.34))
+        assertEquals("12,34", format.distanceInput(12.34))
     }
 
     @Test

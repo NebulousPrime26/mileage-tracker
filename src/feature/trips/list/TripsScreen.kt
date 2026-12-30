@@ -136,16 +136,6 @@ fun TripsScreen(
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
-                if (filterSpec.isActive) {
-                    item(key = "filters") {
-                        Text(
-                            filterSummary(filterSpec, format),
-                            modifier = Modifier.padding(vertical = 8.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
                 if (filteredTrips.isEmpty()) {
                     item(key = "empty") {
                         Column(
@@ -248,16 +238,3 @@ private fun TripsHeader(total: Int, matching: Int?, compact: Boolean, onBack: ()
         }
     }
 }
-
-@Composable
-private fun filterSummary(spec: TripFilterSpec, format: TripLogFormat): String = buildList {
-    spec.privateOnly?.let { add(stringResource(if (it) R.string.filter_category_private else R.string.filter_category_business)) }
-    spec.startDateFrom?.let { add("${stringResource(R.string.filter_from)}: ${format.dateLabel(it)}") }
-    spec.startDateTo?.let { add("${stringResource(R.string.filter_to)}: ${format.dateLabel(it)}") }
-    if (spec.startPostalContains.isNotBlank()) add("${stringResource(R.string.filter_start_postal)}: ${spec.startPostalContains}")
-    if (spec.endPostalContains.isNotBlank()) add("${stringResource(R.string.filter_end_postal)}: ${spec.endPostalContains}")
-    if (spec.licensePlateContains.isNotBlank()) add("${stringResource(R.string.filter_plate)}: ${spec.licensePlateContains}")
-    spec.minDistanceKm?.let { add("${stringResource(R.string.filter_min_km)}: ${format.filterBound(it)}") }
-    spec.maxDistanceKm?.let { add("${stringResource(R.string.filter_max_km)}: ${format.filterBound(it)}") }
-    if (spec.hideDrafts) add(stringResource(R.string.filter_hide_drafts))
-}.joinToString(" · ")

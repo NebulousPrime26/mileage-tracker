@@ -16,7 +16,6 @@ internal class TripLogFormat(locale: Locale, private val zone: ZoneId) {
     private val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
     private val time = DateTimeFormatter.ofPattern("HH:mm", locale)
     private val distance = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
-    private val bound = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 340 }
     private val inputBound = NumberFormat.getNumberInstance(locale).apply {
         isGroupingUsed = false
         maximumFractionDigits = 340
@@ -30,8 +29,6 @@ internal class TripLogFormat(locale: Locale, private val zone: ZoneId) {
     fun dateLabel(millis: Long): String = date.format(day(millis))
 
     fun distanceLabel(km: Double): String = distance.format(km)
-
-    fun filterBound(km: Double): String = bound.format(km)
 
     fun distanceInput(km: Double?): String = km?.let { inputBound.format(it) }.orEmpty()
 

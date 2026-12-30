@@ -73,13 +73,9 @@
     <string name="filter_from">Van</string>
     <string name="filter_to">Tot</string>
     <string name="filter_any">Alle</string>
-    <string name="filter_start_postal">Start postcode</string>
-    <string name="filter_end_postal">Eind postcode</string>
     <string name="filter_plate">Kenteken</string>
     <string name="filter_min">Min</string>
     <string name="filter_max">Max</string>
-    <string name="filter_min_km">Min. km</string>
-    <string name="filter_max_km">Max. km</string>
     <string name="filter_category_both">Alle</string>
     <string name="filter_category_private">Privé</string>
     <string name="filter_category_business">Zakelijk</string>
