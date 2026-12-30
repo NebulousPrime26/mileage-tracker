@@ -90,8 +90,8 @@
     <string name="entry_title_edit">Edit trip</string>
     <string name="entry_license_plate">License plate</string>
     <string name="entry_private">Private</string>
-    <string name="entry_start">Start</string>
-    <string name="entry_end">End</string>
+    <string name="entry_start">Start time</string>
+    <string name="entry_end">End time</string>
     <string name="entry_start_postal">Start postal</string>
     <string name="entry_end_postal">End postal</string>
     <string name="entry_start_mileage">Start mileage</string>
