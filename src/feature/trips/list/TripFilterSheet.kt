@@ -15,8 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -42,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -231,7 +230,7 @@ private fun FilterField(
         trailingIcon = if (value.isEmpty() || externalLabel) null else {
             {
                 IconButton(onClick = { onChange("") }) {
-                    Icon(Icons.Filled.Close, stringResource(R.string.filter_clear_field, title), Modifier.size(16.dp))
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.filter_clear_field, title), Modifier.size(16.dp))
                 }
             }
         },

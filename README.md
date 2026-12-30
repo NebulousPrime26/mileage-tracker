@@ -30,4 +30,6 @@ Mileage uses Kotlin, Jetpack Compose, and Room with SQLCipher. With JDK 21 and t
 
 This is a Kotlin learning project. The prototype and initial release were AI-assisted; from version 0.1.0, the plan is to write the code by hand and use AI only for guidance and feedback.
 
+UI icons are bundled as [Material Symbols](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/android) vector drawables (Outlined family, filled, 24dp), under the [Apache 2.0 license](res/raw/material_symbols_license.txt).
+
 [Changelog](CHANGELOG.md) · [MIT license](LICENSE)

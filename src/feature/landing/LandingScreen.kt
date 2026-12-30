@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -27,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -164,7 +163,7 @@ fun LandingScreen(
                         ActionListRow(
                             title = stringResource(R.string.landing_share),
                             description = stringResource(R.string.share_description),
-                            icon = Icons.AutoMirrored.Filled.Send,
+                            icon = ImageVector.vectorResource(R.drawable.ic_send),
                             enabled = !busy,
                             onClick = onShare,
                         )
@@ -172,7 +171,7 @@ fun LandingScreen(
                         ActionListRow(
                             title = stringResource(R.string.landing_backup),
                             description = stringResource(R.string.backup_description),
-                            icon = Icons.Filled.Lock,
+                            icon = ImageVector.vectorResource(R.drawable.ic_lock),
                             enabled = !busy,
                             onClick = onBackup,
                         )
