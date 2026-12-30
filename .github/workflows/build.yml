@@ -63,8 +63,8 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          mkdir -p .keystores
-          cat > .keystores/keystore.properties <<EOF
+          umask 077
+          cat > keystore.properties <<EOF
           storeFile=$RUNNER_TEMP/keystores/release.keystore
           storePassword=$KEYSTORE_PASSWORD
           keyAlias=$KEY_ALIAS
@@ -217,6 +217,8 @@ jobs:
             ${{ runner.temp }}/mileage-release.apk
             ${{ runner.temp }}/update.json
 
-      - name: Clean up keystore
+      - name: Clean up signing files
         if: always()
-        run: shred -u "$RUNNER_TEMP/keystores/release.keystore" || rm -f "$RUNNER_TEMP/keystores/release.keystore"
+        run: |
+          rm -f keystore.properties
+          shred -u "$RUNNER_TEMP/keystores/release.keystore" || rm -f "$RUNNER_TEMP/keystores/release.keystore"
