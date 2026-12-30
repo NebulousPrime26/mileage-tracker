@@ -33,7 +33,6 @@ internal fun PeriodFilter(
     invalidDates: Boolean,
 ) {
     var pickingStart by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    Text(stringResource(R.string.filter_section_dates), style = MaterialTheme.typography.bodyLarge)
     AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 180.dp) {
         DateField(R.string.filter_from, from?.let(format::dateLabel), onClick = { pickingStart = true }, onClear = { onChange(null, to) })
         DateField(R.string.filter_to, to?.let(format::dateLabel), onClick = { pickingStart = false }, onClear = { onChange(from, null) })

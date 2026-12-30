@@ -1,25 +1,25 @@
 package com.nebulousprime26.mileage_tracker.feature.trips.list
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -35,12 +35,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -48,8 +49,6 @@ import com.nebulousprime26.mileage_tracker.R
 import com.nebulousprime26.mileage_tracker.core.ui.AdaptiveRow
 import com.nebulousprime26.mileage_tracker.core.ui.SettingToggle
 import com.nebulousprime26.mileage_tracker.data.database.Trip
-
-private enum class FilterSection { Route, Distance }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -63,11 +62,6 @@ internal fun TripFilterSheet(
     var edits by rememberSaveable { mutableStateOf(initial) }
     var minText by rememberSaveable { mutableStateOf(format.distanceInput(initial.minDistanceKm)) }
     var maxText by rememberSaveable { mutableStateOf(format.distanceInput(initial.maxDistanceKm)) }
-    var expanded by rememberSaveable { mutableStateOf<FilterSection?>(null) }
-    fun toggle(section: FilterSection) {
-        expanded = if (expanded == section) null else section
-    }
-
     val min = remember(minText, format) { format.parseDistanceInput(minText) }
     val max = remember(maxText, format) { format.parseDistanceInput(maxText) }
     val invalidMin = minText.isNotBlank() && min == null
@@ -99,16 +93,19 @@ internal fun TripFilterSheet(
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp)) {
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(stringResource(R.string.filter_title), style = MaterialTheme.typography.titleLarge)
-                PeriodFilter(
-                    from = spec.startDateFrom, to = spec.startDateTo, format = format,
-                    onChange = { from, to -> edits = edits.copy(startDateFrom = from, startDateTo = to) },
-                    invalidDates = invalidDates,
-                )
-                AdaptiveRow(modifier = Modifier.fillMaxWidth(), equalWidth = false) {
-                    Text(stringResource(R.string.filter_section_category))
+                FilterGroup {
+                    FilterHeading(R.string.filter_section_dates)
+                    PeriodFilter(
+                        from = spec.startDateFrom, to = spec.startDateTo, format = format,
+                        onChange = { from, to -> edits = edits.copy(startDateFrom = from, startDateTo = to) },
+                        invalidDates = invalidDates,
+                    )
+                }
+                FilterGroup {
+                    FilterHeading(R.string.filter_section_category)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         FilterChoice(R.string.filter_category_both, spec.privateOnly == null) {
                             edits = edits.copy(privateOnly = null)
@@ -120,60 +117,47 @@ internal fun TripFilterSheet(
                             edits = edits.copy(privateOnly = true)
                         }
                     }
+                    HorizontalDivider()
+                    SettingToggle(stringResource(R.string.filter_hide_drafts), null, spec.hideDrafts) {
+                        edits = edits.copy(hideDrafts = it)
+                    }
                 }
-                SettingToggle(stringResource(R.string.filter_hide_drafts), null, spec.hideDrafts) {
-                    edits = edits.copy(hideDrafts = it)
-                }
-                HorizontalDivider()
-                FilterRow(
-                    stringResource(R.string.filter_section_route),
-                    rangeSummary(
-                        spec.startPostalContains.takeIf { it.isNotBlank() },
-                        spec.endPostalContains.takeIf { it.isNotBlank() },
-                        R.string.filter_any_route, R.string.filter_route_pair,
-                    ),
-                    expanded == FilterSection.Route,
-                ) { toggle(FilterSection.Route) }
-                if (expanded == FilterSection.Route) {
-                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 160.dp) {
-                        FilterField(R.string.filter_start_postal, spec.startPostalContains) {
+                FilterGroup {
+                    FilterHeading(R.string.filter_section_route)
+                    AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 144.dp) {
+                        FilterField(R.string.filter_from, spec.startPostalContains) {
                             edits = edits.copy(startPostalContains = it)
                         }
-                        FilterField(R.string.filter_end_postal, spec.endPostalContains) {
+                        FilterField(R.string.filter_to, spec.endPostalContains) {
                             edits = edits.copy(endPostalContains = it)
                         }
                     }
                 }
-                AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 140.dp) {
-                    val plateLabel = stringResource(R.string.filter_plate)
-                    Text(plateLabel, style = MaterialTheme.typography.bodyLarge)
-                    OutlinedTextField(
-                        value = spec.licensePlateContains,
-                        onValueChange = { edits = edits.copy(licensePlateContains = it) },
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = plateLabel },
-                        placeholder = { Text(stringResource(R.string.filter_any_plate)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    )
-                }
-                FilterRow(
-                    stringResource(R.string.filter_section_distance),
-                    when {
-                        distanceError != null -> stringResource(distanceError)
-                        min == null && max == null -> stringResource(R.string.filter_any_distance)
-                        else -> stringResource(
-                            R.string.trips_km_suffix,
-                            rangeSummary(min?.let(format::filterBound), max?.let(format::filterBound), R.string.filter_any_distance),
+                FilterGroup {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FilterHeading(R.string.filter_plate, Modifier.align(Alignment.CenterVertically))
+                        val plateLabel = stringResource(R.string.filter_plate)
+                        val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        OutlinedTextField(
+                            value = spec.licensePlateContains,
+                            onValueChange = { edits = edits.copy(licensePlateContains = it) },
+                            modifier = Modifier.width(128.dp * fontScale).semantics { contentDescription = plateLabel },
+                            placeholder = { Text(stringResource(R.string.filter_any)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                         )
-                    },
-                    expanded == FilterSection.Distance,
-                ) { toggle(FilterSection.Distance) }
-                if (expanded == FilterSection.Distance) {
+                    }
+                }
+                FilterGroup {
+                    FilterHeading(R.string.filter_section_distance)
                     AdaptiveRow(modifier = Modifier.fillMaxWidth(), minItemWidth = 130.dp) {
                         FilterField(R.string.filter_min_km, minText, numeric = true, isError = invalidMin) { minText = it }
                         FilterField(R.string.filter_max_km, maxText, numeric = true, isError = invalidMax || reversedDistance) {
                             maxText = it
                         }
+                    }
+                    if (distanceError != null) {
+                        Text(stringResource(distanceError), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -185,7 +169,6 @@ internal fun TripFilterSheet(
                         edits = TripFilterSpec()
                         minText = ""
                         maxText = ""
-                        expanded = null
                     },
                 ) { Text(stringResource(R.string.trips_clear_filters)) }
                 Button(onClick = { onApply(spec) }, enabled = valid) {
@@ -199,22 +182,24 @@ internal fun TripFilterSheet(
 }
 
 @Composable
-private fun FilterRow(title: String, summary: String, expanded: Boolean, onToggle: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(
-            role = Role.Button,
-            onClickLabel = stringResource(if (expanded) R.string.filter_collapse else R.string.filter_expand),
-            onClick = onToggle,
-        ).heightIn(min = 48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        AdaptiveRow(modifier = Modifier.weight(1f), equalWidth = false) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Icon(Icons.Filled.KeyboardArrowDown, null, modifier = Modifier.rotate(if (expanded) 180f else 0f))
-    }
+private fun FilterGroup(content: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) { content() }
+}
+
+@Composable
+private fun FilterHeading(label: Int, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(label),
+        modifier = modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
 }
 
 @Composable
@@ -223,20 +208,20 @@ private fun FilterChoice(label: Int, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun rangeSummary(from: String?, to: String?, empty: Int, pair: Int = R.string.filter_range_pair): String = when {
-    from != null && to != null -> stringResource(pair, from, to)
-    from != null -> stringResource(R.string.filter_from_value, from)
-    to != null -> stringResource(R.string.filter_to_value, to)
-    else -> stringResource(empty)
-}
-
-@Composable
 private fun FilterField(label: Int, value: String, numeric: Boolean = false, isError: Boolean = false, onChange: (String) -> Unit) {
+    val title = stringResource(label)
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(label)) },
+        label = { Text(title) },
+        trailingIcon = if (value.isEmpty()) null else {
+            {
+                IconButton(onClick = { onChange("") }) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.filter_clear_field, title))
+                }
+            }
+        },
         singleLine = true,
         isError = isError,
         keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal)

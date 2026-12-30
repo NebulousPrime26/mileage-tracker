@@ -55,24 +55,16 @@
     <!-- Filter sheet -->
     <string name="filter_title">Ritten filteren</string>
     <string name="filter_section_dates">Periode</string>
-    <string name="filter_section_route">Route</string>
+    <string name="filter_section_route">Route (postcodes)</string>
     <string name="filter_section_distance">Afstand</string>
     <string name="filter_section_category">Rittype</string>
-    <string name="filter_any_route">Overal</string>
-    <string name="filter_any_plate">Alle kentekens</string>
-    <string name="filter_any_distance">Elke afstand</string>
-    <string name="filter_from_value">Van %1$s</string>
-    <string name="filter_to_value">Tot %1$s</string>
-    <string name="filter_route_pair">%1$s → %2$s</string>
-    <string name="filter_range_pair">%1$s – %2$s</string>
+    <string name="filter_clear_field">Wissen: %1$s</string>
     <string name="filter_date_value">%1$s: %2$s</string>
     <string name="filter_clear_date">Datum wissen: %1$s</string>
     <string name="filter_date_order">De einddatum mag niet vóór de begindatum liggen.</string>
     <string name="filter_distance_invalid">Vul een afstand van 0 km of meer in.</string>
     <string name="filter_distance_order">De maximale afstand mag niet kleiner zijn dan de minimale afstand.</string>
     <string name="filter_check">Controleer de filters</string>
-    <string name="filter_expand">Uitklappen</string>
-    <string name="filter_collapse">Inklappen</string>
     <plurals name="filter_show_trips">
         <item quantity="one">Toon %1$d rit</item>
         <item quantity="other">Toon %1$d ritten</item>
