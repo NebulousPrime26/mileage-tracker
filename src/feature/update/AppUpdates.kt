@@ -1,7 +1,6 @@
 package com.nebulousprime26.mileage_tracker.feature.update
 
 import android.content.ActivityNotFoundException
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +19,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
@@ -34,27 +32,18 @@ import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogReleaseBlo
 internal fun LandingUpdateButton(
     viewModel: UpdateViewModel,
     enabled: Boolean,
-    onOpen: () -> Unit,
 ) {
     OutlinedButton(
         enabled = enabled,
-        onClick = {
-            if (viewModel.state.value.startsNewCheck) viewModel.checkForUpdate()
-            onOpen()
-        },
+        onClick = viewModel::openUpdateDialog,
     ) {
         Text(stringResource(R.string.update_check))
     }
 }
 
-private val UpdateState.startsNewCheck: Boolean
-    get() = this == UpdateState.Idle || this == UpdateState.UpToDate ||
-        this == UpdateState.NoInternet || this == UpdateState.CheckFailed
-
 @Composable
 internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) {
     val current = viewModel.state.collectAsStateWithLifecycle().value
-    val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) {
@@ -112,7 +101,6 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
                         Text(stringResource(R.string.update_installing))
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
-                    is UpdateState.ConfirmationRequired -> Text(stringResource(R.string.update_confirm_description))
                     UpdateState.Installed -> Text(stringResource(R.string.update_installed))
                     is UpdateState.Failed ->
                         Text(
@@ -145,9 +133,6 @@ internal fun AppUpdateDialog(viewModel: UpdateViewModel, onDismiss: () -> Unit) 
                 is UpdateState.InstallPermissionRequired -> TextButton(onClick = {
                     launchExternalAction { permissionLauncher.launch(viewModel.installPermissionIntent()) }
                 }) { Text(stringResource(R.string.update_allow_installation)) }
-                is UpdateState.ConfirmationRequired -> TextButton(onClick = {
-                    launchExternalAction { context.startActivity(Intent(current.intent)) }
-                }) { Text(stringResource(R.string.update_confirm)) }
                 UpdateState.Checking, UpdateState.UpToDate, is UpdateState.Discarding,
                 UpdateState.Installing, UpdateState.Installed -> Unit
             }

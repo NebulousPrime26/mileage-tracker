@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.nebulousprime26.mileage_tracker.data.preferences.SettingsRepository
 import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogRelease
@@ -43,10 +44,6 @@ sealed interface UpdateState {
     
     object Installing : UpdateState
     
-    data class ConfirmationRequired(
-        val intent: Intent,
-    ) : UpdateState
-    
     object Installed : UpdateState
     
     data class Failed(
@@ -62,13 +59,16 @@ internal val UpdateState.downloadToDiscard: DownloadedUpdate?
         else -> null
     }
 
-class UpdateViewModel(app: Application) : AndroidViewModel(app) {
+class UpdateViewModel(app: Application, savedStateHandle: SavedStateHandle) : AndroidViewModel(app) {
     private val repository = UpdateRepository(app)
     private val installer = UpdateInstaller(app)
     private val settings = SettingsRepository(app)
     
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state = _state.asStateFlow()
+
+    private val _dialogVisible = savedStateHandle.getMutableStateFlow("updateDialogVisible", false)
+    val dialogVisible = _dialogVisible.asStateFlow()
 
     private val _startupUpdate = MutableStateFlow<UpdateRelease?>(null)
     val startupUpdate = _startupUpdate.asStateFlow()
@@ -126,6 +126,28 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         _startupUpdate.value = null
     }
 
+    fun openUpdateDialog() {
+        dismissStartupUpdate()
+        when (_state.value) {
+            UpdateState.Idle, UpdateState.UpToDate, UpdateState.NoInternet, UpdateState.CheckFailed -> checkForUpdate()
+            else -> Unit
+        }
+        _dialogVisible.value = true
+    }
+
+    fun dismissUpdateDialog() {
+        discardPendingDownload()
+        acknowledgeInstallerFailure()
+        _dialogVisible.value = false
+    }
+
+    private fun acknowledgeInstallerFailure() {
+        if (_state.value is UpdateState.Failed && UpdateInstaller.status.value is InstallationStatus.Failed) {
+            UpdateInstaller.publishStatus(null)
+            _state.value = UpdateState.Idle
+        }
+    }
+
     internal suspend fun loadReleaseNotes(release: UpdateRelease, language: String): Result<ChangelogRelease> =
         try {
             Result.success(repository.loadReleaseNotes(release, language))
@@ -138,6 +160,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     
     fun checkForUpdate() {
+        acknowledgeInstallerFailure()
         startupCheck?.cancel()
         dismissStartupUpdate()
         runOperation(
@@ -241,14 +264,18 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun onInstallationStatus(status: InstallationStatus) {
         _state.value = when (status) {
-            is InstallationStatus.ConfirmationRequired ->
-                UpdateState.ConfirmationRequired(status.intent)
-                
-            InstallationStatus.Installed ->
+            is InstallationStatus.ConfirmationRequired -> {
+                _dialogVisible.value = false
+                UpdateState.Idle
+            }
+            InstallationStatus.Installed -> {
+                _dialogVisible.value = false
                 UpdateState.Installed
+            }
             
             is InstallationStatus.Failed -> {
                 Log.e(TAG, "Installation failed: ${status.diagnostic}")
+                _dialogVisible.value = true
                 UpdateState.Failed(status.diagnostic)
             }
         }
@@ -282,6 +309,9 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     private fun reportFailure(error: Exception) {
         Log.e(TAG, "Update operation failed", error)
         val current = _state.value
+        if (current == UpdateState.Installing || current is UpdateState.InstallPermissionRequired) {
+            _dialogVisible.value = true
+        }
         _state.value = if (current is UpdateState.Discarding) {
             UpdateState.DiscardFailed(current.update)
         } else {

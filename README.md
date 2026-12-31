@@ -10,6 +10,8 @@ Download `mileage-release.apk` from the [latest release](https://github.com/Nebu
 
 To update later, tap **Check for updates** on the landing page. Automatic Wi-Fi checks can be turned off in **Settings → App updates**.
 
+After downloading an update, tap **Install update**. If prompted, tap **Allow installation** and return to Mileage. Mileage closes its update dialog when it opens the Android installer. Confirm the update there. If installation fails, Mileage shows the reason and lets you check for updates again.
+
 ## Using Mileage
 
 - **Log trips:** Record times, postal codes, odometer readings, and the vehicle's license plate. Start where the previous trip ended, or save a draft to finish later.

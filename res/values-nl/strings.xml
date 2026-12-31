@@ -180,8 +180,6 @@
     <string name="update_permission_required">Sta Mileage toe om apps te installeren in de Android-instellingen en keer daarna hier terug. Je moet de update nog bevestigen.</string>
     <string name="update_allow_installation">Installatie toestaan</string>
     <string name="update_installing">Installatie voorbereiden…</string>
-    <string name="update_confirm_description">Bevestig de update in het Android-installatiescherm. Ga hieronder verder als dit niet is geopend.</string>
-    <string name="update_confirm">Doorgaan met installeren</string>
     <string name="update_installed">Update geïnstalleerd. Open Mileage opnieuw om de nieuwe versie te gebruiken.</string>
     <string name="update_failed">Update mislukt: %1$s</string>
 

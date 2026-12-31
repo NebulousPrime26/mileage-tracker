@@ -10,8 +10,6 @@ import android.util.Log
 class UpdateInstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val status = UpdateInstaller.readStatus(intent)
-        UpdateInstaller.publishStatus(status)
-
         if (status is InstallationStatus.ConfirmationRequired) {
             try {
                 context.startActivity(
@@ -19,12 +17,15 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                 )
             } catch (e: ActivityNotFoundException) {
                 reportLaunchFailure(e)
+                return
             } catch (e: SecurityException) {
                 reportLaunchFailure(e)
+                return
             }
         } else if (status is InstallationStatus.Failed) {
             Log.e(TAG, "Installation failed: ${status.diagnostic}")
         }
+        UpdateInstaller.publishStatus(status)
     }
 
     private fun reportLaunchFailure(error: RuntimeException) {

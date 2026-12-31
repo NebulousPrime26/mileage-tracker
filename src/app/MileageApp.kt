@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
@@ -39,6 +38,7 @@ fun MileageApp(
     val theme by settingsVm.theme.collectAsStateWithLifecycle()
     val appLanguage by settingsVm.appLanguage.collectAsStateWithLifecycle()
     val startupUpdate by updateVm.startupUpdate.collectAsStateWithLifecycle()
+    val showUpdates by updateVm.dialogVisible.collectAsStateWithLifecycle()
 
     LaunchedEffect(updateVm) {
         updateVm.checkForUpdateOnStartup()
@@ -60,7 +60,6 @@ fun MileageApp(
     AppTheme(theme = theme) {
         var screen by remember { mutableStateOf(Screen.Landing) }
         var editingTrip by remember { mutableStateOf<Trip?>(null) }
-        var showUpdates by rememberSaveable { mutableStateOf(false) }
         val tripListState = rememberSaveableStateHolder()
 
         startupUpdate?.let { release ->
@@ -71,10 +70,7 @@ fun MileageApp(
                     Text(stringResource(R.string.update_available, release.versionName))
                 },
                 confirmButton = {
-                    TextButton(onClick = {
-                        updateVm.dismissStartupUpdate()
-                        showUpdates = true
-                    }) {
+                    TextButton(onClick = updateVm::openUpdateDialog) {
                         Text(stringResource(R.string.update_view))
                     }
                 },
@@ -87,10 +83,7 @@ fun MileageApp(
         }
 
         if (showUpdates) {
-            AppUpdateDialog(viewModel = updateVm, onDismiss = {
-                updateVm.discardPendingDownload()
-                showUpdates = false
-            })
+            AppUpdateDialog(viewModel = updateVm, onDismiss = updateVm::dismissUpdateDialog)
         }
 
         BackHandler(enabled = screen != Screen.Landing) {
@@ -121,7 +114,7 @@ fun MileageApp(
                 },
                 onSettings = { screen = Screen.Settings },
                 updateAction = { enabled ->
-                    LandingUpdateButton(updateVm, enabled, onOpen = { showUpdates = true })
+                    LandingUpdateButton(updateVm, enabled)
                 },
             )
 
