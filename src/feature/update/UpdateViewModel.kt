@@ -137,7 +137,15 @@ class UpdateViewModel(app: Application, savedStateHandle: SavedStateHandle) : An
 
     fun dismissUpdateDialog() {
         discardPendingDownload()
+        acknowledgeInstallerFailure()
         _dialogVisible.value = false
+    }
+
+    private fun acknowledgeInstallerFailure() {
+        if (_state.value is UpdateState.Failed && UpdateInstaller.status.value is InstallationStatus.Failed) {
+            UpdateInstaller.publishStatus(null)
+            _state.value = UpdateState.Idle
+        }
     }
 
     internal suspend fun loadReleaseNotes(release: UpdateRelease, language: String): Result<ChangelogRelease> =
@@ -152,6 +160,7 @@ class UpdateViewModel(app: Application, savedStateHandle: SavedStateHandle) : An
         }
     
     fun checkForUpdate() {
+        acknowledgeInstallerFailure()
         startupCheck?.cancel()
         dismissStartupUpdate()
         runOperation(
@@ -266,6 +275,7 @@ class UpdateViewModel(app: Application, savedStateHandle: SavedStateHandle) : An
             
             is InstallationStatus.Failed -> {
                 Log.e(TAG, "Installation failed: ${status.diagnostic}")
+                _dialogVisible.value = true
                 UpdateState.Failed(status.diagnostic)
             }
         }
@@ -299,6 +309,9 @@ class UpdateViewModel(app: Application, savedStateHandle: SavedStateHandle) : An
     private fun reportFailure(error: Exception) {
         Log.e(TAG, "Update operation failed", error)
         val current = _state.value
+        if (current == UpdateState.Installing || current is UpdateState.InstallPermissionRequired) {
+            _dialogVisible.value = true
+        }
         _state.value = if (current is UpdateState.Discarding) {
             UpdateState.DiscardFailed(current.update)
         } else {

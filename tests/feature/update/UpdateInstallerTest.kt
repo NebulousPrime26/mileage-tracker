@@ -18,6 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -100,6 +101,28 @@ class UpdateInstallerTest {
         val failure = assertIs<InstallationStatus.Failed>(UpdateInstaller.status.value)
         assertEquals(PackageInstaller.STATUS_FAILURE_ABORTED, failure.code)
         assertEquals("Installation cancelled", failure.diagnostic)
+    }
+
+    @Test
+    fun `installer failure after handoff shows the reason until dismissed`() {
+        val viewModel = UpdateViewModel(app, SavedStateHandle())
+        UpdateInstaller.publishStatus(InstallationStatus.ConfirmationRequired(Intent("confirm")))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(viewModel.dialogVisible.value)
+
+        UpdateInstallReceiver().onReceive(
+            app,
+            result(PackageInstaller.STATUS_FAILURE_STORAGE).putExtra(
+                PackageInstaller.EXTRA_STATUS_MESSAGE, "Not enough storage",
+            ),
+        )
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(viewModel.dialogVisible.value)
+        assertEquals("Not enough storage", assertIs<UpdateState.Failed>(viewModel.state.value).diagnostic)
+        viewModel.dismissUpdateDialog()
+        assertFalse(viewModel.dialogVisible.value)
+        assertNull(UpdateInstaller.status.value)
     }
 
     @Test
