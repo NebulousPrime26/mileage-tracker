@@ -180,8 +180,6 @@
     <string name="update_permission_required">Allow Mileage to install apps in Android settings, then return here. You will still be asked to confirm the update.</string>
     <string name="update_allow_installation">Allow installation</string>
     <string name="update_installing">Preparing installation…</string>
-    <string name="update_confirm_description">Confirm the update in the Android installer. If it did not open, continue below.</string>
-    <string name="update_confirm">Continue installation</string>
     <string name="update_installed">Update installed. Reopen Mileage to use the new version.</string>
     <string name="update_failed">Update failed: %1$s</string>
 

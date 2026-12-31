@@ -1,8 +1,12 @@
 package com.nebulousprime26.mileage_tracker.feature.update
 
 import android.app.Application
+import android.content.ActivityNotFoundException
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.os.Looper
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Test
@@ -11,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -26,7 +31,10 @@ class UpdateInstallerTest {
     }
 
     @Test
-    fun `pending installation opens Android confirmation in a new task`() {
+    fun `opening Android confirmation closes the Mileage update dialog`() {
+        val viewModel = UpdateViewModel(app, SavedStateHandle())
+        viewModel.openUpdateDialog()
+        assertTrue(viewModel.dialogVisible.value)
         val confirmation = Intent("android.intent.action.CONFIRM_INSTALL")
         val callback = result(PackageInstaller.STATUS_PENDING_USER_ACTION).putExtra(
             Intent.EXTRA_INTENT,
@@ -34,11 +42,33 @@ class UpdateInstallerTest {
         )
 
         UpdateInstallReceiver().onReceive(app, callback)
+        shadowOf(Looper.getMainLooper()).idle()
 
         assertIs<InstallationStatus.ConfirmationRequired>(UpdateInstaller.status.value)
         val launched = assertNotNull(shadowOf(app).nextStartedActivity)
         assertEquals(confirmation.action, launched.action)
         assertTrue(launched.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+        assertFalse(viewModel.dialogVisible.value)
+    }
+
+    @Test
+    fun `unable to open Android confirmation leaves the update error visible`() {
+        val viewModel = UpdateViewModel(app, SavedStateHandle())
+        viewModel.openUpdateDialog()
+        val context = object : ContextWrapper(app) {
+            override fun startActivity(intent: Intent) {
+                throw ActivityNotFoundException("No installer available")
+            }
+        }
+        val callback = result(PackageInstaller.STATUS_PENDING_USER_ACTION)
+            .putExtra(Intent.EXTRA_INTENT, Intent("android.intent.action.CONFIRM_INSTALL"))
+
+        UpdateInstallReceiver().onReceive(context, callback)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val error = assertIs<UpdateState.Failed>(viewModel.state.value)
+        assertEquals("No installer available", error.diagnostic)
+        assertTrue(viewModel.dialogVisible.value)
     }
 
     @Test

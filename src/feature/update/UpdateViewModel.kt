@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.nebulousprime26.mileage_tracker.data.preferences.SettingsRepository
 import com.nebulousprime26.mileage_tracker.feature.changelog.ChangelogRelease
@@ -43,10 +44,6 @@ sealed interface UpdateState {
     
     object Installing : UpdateState
     
-    data class ConfirmationRequired(
-        val intent: Intent,
-    ) : UpdateState
-    
     object Installed : UpdateState
     
     data class Failed(
@@ -62,13 +59,16 @@ internal val UpdateState.downloadToDiscard: DownloadedUpdate?
         else -> null
     }
 
-class UpdateViewModel(app: Application) : AndroidViewModel(app) {
+class UpdateViewModel(app: Application, savedStateHandle: SavedStateHandle) : AndroidViewModel(app) {
     private val repository = UpdateRepository(app)
     private val installer = UpdateInstaller(app)
     private val settings = SettingsRepository(app)
     
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state = _state.asStateFlow()
+
+    private val _dialogVisible = savedStateHandle.getMutableStateFlow("updateDialogVisible", false)
+    val dialogVisible = _dialogVisible.asStateFlow()
 
     private val _startupUpdate = MutableStateFlow<UpdateRelease?>(null)
     val startupUpdate = _startupUpdate.asStateFlow()
@@ -124,6 +124,20 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
 
     fun dismissStartupUpdate() {
         _startupUpdate.value = null
+    }
+
+    fun openUpdateDialog() {
+        dismissStartupUpdate()
+        when (_state.value) {
+            UpdateState.Idle, UpdateState.UpToDate, UpdateState.NoInternet, UpdateState.CheckFailed -> checkForUpdate()
+            else -> Unit
+        }
+        _dialogVisible.value = true
+    }
+
+    fun dismissUpdateDialog() {
+        discardPendingDownload()
+        _dialogVisible.value = false
     }
 
     internal suspend fun loadReleaseNotes(release: UpdateRelease, language: String): Result<ChangelogRelease> =
@@ -241,11 +255,14 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun onInstallationStatus(status: InstallationStatus) {
         _state.value = when (status) {
-            is InstallationStatus.ConfirmationRequired ->
-                UpdateState.ConfirmationRequired(status.intent)
-                
-            InstallationStatus.Installed ->
+            is InstallationStatus.ConfirmationRequired -> {
+                _dialogVisible.value = false
+                UpdateState.Idle
+            }
+            InstallationStatus.Installed -> {
+                _dialogVisible.value = false
                 UpdateState.Installed
+            }
             
             is InstallationStatus.Failed -> {
                 Log.e(TAG, "Installation failed: ${status.diagnostic}")
